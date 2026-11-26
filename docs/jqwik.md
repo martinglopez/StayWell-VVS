@@ -10,6 +10,29 @@ El punto importante del diseño: el oráculo que decide si la contraseña "deber
 
 ## Elías
 
+`HotelServicePropertyTest` y `RoomServicePropertyTest`. En vez de elegir yo los datos, cada propiedad dice una regla que se tiene que cumplir siempre y jqwik genera 1000 entradas aleatorias buscando una que la rompa. Si la encuentra, la va reduciendo hasta el contraejemplo más simple.
+
+Como jqwik es otro motor de la JUnit Platform, no se puede usar `MockitoExtension`: los mocks se crean a mano con `mock(...)` dentro de cada intento, y el `logout()` va en un `@AfterTry` en lugar de `@AfterEach`.
+
+**Contraseñas de hotel (`HotelServicePropertyTest`)**
+
+- `updatePassword_nuevaContrasena_seGuardaSiYSoloSiCumpleLaPolitica`: la nueva contraseña se guarda si y solo si cumple la política. Se cumple.
+- `registerHotel_contrasena_seAceptaSiYSoloSiCumpleLaPolitica`: lo mismo al registrar un hotel. Falla: se aceptan contraseñas débiles (BUG-25).
+
+Igual que Luis, el oráculo (`meetsPolicy`) está escrito a mano y no reutiliza la expresión regular del código. Para fiarme del propio oráculo, `oraculo_valoresFrontera_coincidenConLaPolitica` (un solo intento) comprueba que acepta `Abcdef1@` (8 caracteres) y rechaza `Abcde1@` (7) y la misma contraseña con un espacio al final. El generador no son cadenas al azar: usa un alfabeto con minúsculas, mayúsculas, dígitos, los símbolos válidos, espacios y símbolos que no cuentan (`!*`), con longitudes de 0 a 14. Con cadenas totalmente aleatorias casi ninguna sería válida y la mitad de la regla no se probaría.
+
+**Habitaciones (`RoomServicePropertyTest`)**
+
+- `addRoom_numeroYaExistente_siempreSeRechaza`: si el número ya existe en el hotel, se rechaza, sea cual sea (de 1 a 10.000). Falla, y jqwik reduce el contraejemplo a **128**, el primer valor fuera de la caché de `Integer` (BUG-27). Sin decirle que mirase ahí, encuentra justo la frontera.
+- `addRoom_numeroYaExistenteEnCacheInteger_siempreSeRechaza`: la misma propiedad entre 1 y 127. Se cumple, lo que confirma que el fallo es la comparación con `==`.
+- `addRoom_numeroNoRepetido_siempreSeAcepta`: un número que no está en el hotel siempre se acepta. Se cumple.
+- Para `getAllAvailableRoomsByHotelId` se genera un escenario completo con `Combinators.combine`: qué habitaciones están disponibles, una lista de reservas (habitación, día de entrada y noches) y las fechas pedidas. El resultado se compara con un oráculo que calcula las habitaciones libres con intervalos [entrada, salida). De ahí salen dos propiedades:
+  - *Seguridad*, `getAllAvailableRooms_nuncaDevuelveHabitacionNoDisponibleNiSolapada`: nunca devuelve una habitación ocupada o no disponible. Falla: por ejemplo, devuelve `[100, 101, 102]` cuando solo están libres `[101, 102]` (BUG-29), o salta `ConcurrentModificationException` (BUG-28).
+  - *Completitud*, `getAllAvailableRooms_devuelveTodaHabitacionLibre`: devuelve todas las habitaciones libres. Falla por BUG-30 y BUG-28.
+  - Como control, `getAllAvailableRooms_sinReservas_devuelveExactamenteLasDisponibles`: sin reservas pendientes devuelve justo las habitaciones disponibles. Se cumple, así que los fallos de arriba vienen del tratamiento de las reservas y no del filtro de disponibilidad.
+
+En total son 9 propiedades: las 4 que fallan llevan `@Tag("bug")` y en `mvn test` se ejecutan las 5 que se cumplen.
+
 ## Martín
 
 Test: `property/ReservationOverlapPropertyTest`, sobre `ReservationServiceImpl.createReservation` (con mocks, igual que los tests de unidad).

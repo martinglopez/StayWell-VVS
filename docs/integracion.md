@@ -17,6 +17,20 @@ Lo más relevante para diseñar los casos:
 
 ## Elías
 
+`HotelServiceIntegrationTest` (13 tests) y `RoomServiceIntegrationTest` (11 tests, más 3 ejecuciones `bug`). Usan `@DataJpaTest` + `@ActiveProfiles("test")` igual que los de Luis, pero lo que se prueba es el **servicio** real (`@Import(HotelServiceImpl.class)` / `RoomServiceImpl.class`) trabajando con los DAO reales sobre H2. Los datos se preparan con `TestEntityManager` y después de cada operación se hace `flush()` + `clear()` para leer de la base de datos y no de la caché de Hibernate.
+
+Qué aporta respecto a los tests con Mockito, donde soy yo quien decide lo que devuelve cada DAO:
+
+- **Las consultas JPQL de verdad.** `registerHotel` con el mismo nombre en la misma ciudad se rechaza, pero en otra ciudad se registra: eso solo se puede ver si `getHotelByNameAndCity` filtra bien por los dos campos. `getHotelsInCity` y `getHotelsNearMe` devuelven solo los hoteles de la ciudad pedida aunque haya hoteles en otras.
+- **Las actualizaciones `@Modifying`.** `updateName`, `updateHotelType` y `updatePrice` hacen el `UPDATE` directamente en la base de datos; se comprueba volviendo a leer la entidad. También que con credenciales incorrectas no se toca nada.
+- **BCrypt real** (con coste 4 para que sea rápido). `registerHotel` guarda un hash con el que `matches` valida la contraseña original, y después de `updatePassword` la nueva contraseña sirve para autenticarse.
+- **`CURDATE()` en `getPendingReservationsOfHotel`.** Una reserva que ya terminó (checkout ayer) no cuenta como pendiente y no quita la habitación, aunque coincida el check-in.
+- **Borrados.** `removeRoom` sin reservas hace desaparecer la habitación de la base de datos; con una reserva `BOOKED` la habitación sigue ahí, marcada como no disponible.
+- **BUG-27 con datos reales.** Con un mock podría parecer que el `==` de `addRoom` falla solo porque el test construye los objetos de una manera concreta. Aquí los números se leen de H2 y Hibernate crea objetos `Integer` nuevos: con 127 se detecta el duplicado y con 128 no. Así se ve que el bug pasa en ejecución real.
+- **BUG-29 con datos reales.** Una reserva guardada que contiene las fechas pedidas no excluye la habitación.
+
+Desde `StayWell/`: `mvn test -Dtest=HotelServiceIntegrationTest,RoomServiceIntegrationTest`.
+
 ## Martín
 
 Tests de la capa web con `@WebMvcTest`: una clase por controlador en `controller/` (Admin, Customer, Hotel, Login, Logout, Reservation y Room).
