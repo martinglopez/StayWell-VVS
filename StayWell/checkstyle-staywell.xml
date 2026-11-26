@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+	"-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+	"https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+	Reglas propias de StayWell: buscan patrones de defecto real (no estilo).
+	google_checks.xml ya cubre el estilo (tabuladores, imports, Javadoc...);
+	esta config es la "segunda pasada", pensada para encontrar bugs.
+-->
+<module name="Checker">
+
+	<module name="TreeWalker">
+
+		<!-- Trazas de depuración olvidadas en producción (BUG-04 del equipo, en HotelServiceImpl) -->
+		<module name="RegexpSinglelineJava">
+			<property name="format" value="System\.out\.print"/>
+			<property name="message" value="No dejar System.out.print(ln) en codigo de produccion"/>
+			<property name="ignoreComments" value="true"/>
+		</module>
+
+		<!-- "a" == "b" en vez de a.equals(b) -->
+		<module name="StringLiteralEquality"/>
+
+		<!-- x.equals("literal") en vez de "literal".equals(x): evita NullPointerException -->
+		<module name="EqualsAvoidNull"/>
+
+		<!-- catch (Exception e) / catch (Throwable e): oculta el tipo real del fallo -->
+		<module name="IllegalCatch"/>
+
+		<!-- Numeros magicos sin nombre -->
+		<module name="MagicNumber">
+			<property name="ignoreNumbers" value="-1, 0, 1, 2"/>
+			<property name="ignoreFieldDeclaration" value="true"/>
+		</module>
+
+		<!-- Metodos con demasiadas ramas: dificiles de probar y de mantener -->
+		<module name="CyclomaticComplexity">
+			<property name="max" value="10"/>
+		</module>
+
+		<!-- Parametro/variable local que oculta un campo de la clase -->
+		<module name="HiddenField">
+			<property name="ignoreConstructorParameter" value="true"/>
+			<property name="ignoreSetter" value="true"/>
+		</module>
+
+		<!-- switch sin default: rama silenciosa sin manejar -->
+		<module name="MissingSwitchDefault"/>
+
+		<!-- Bloques vacios (catch, if...) que tragan un caso sin avisar -->
+		<module name="EmptyBlock">
+			<property name="option" value="text"/>
+		</module>
+
+	</module>
+
+</module>
