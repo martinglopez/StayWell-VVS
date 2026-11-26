@@ -666,6 +666,17 @@ class RoomServiceImplTest {
 		assertEquals(List.of(10, 11), availableNumbers(hotel, BASE, BASE.plusDays(2)));
 	}
 
+	/** Reserva que termina antes de las fechas pedidas. */
+	@Test
+	void getAllAvailableRoomsByHotelId_reservaAnteriorALasFechas_devuelveTodasLasDisponibles() {
+		Room a = room(1L, 10, true);
+		Room b = room(2L, 11, true);
+		Reservation r = reservation(a, BASE, BASE.plusDays(2), ReservationStatus.BOOKED);
+		Hotel hotel = storedHotel(List.of(r), a, b);
+
+		assertEquals(List.of(10, 11), availableNumbers(hotel, BASE.plusDays(5), BASE.plusDays(7)));
+	}
+
 	/** Mismo check-in que una reserva; la habitación excluida es la penúltima de la lista. */
 	@Test
 	void getAllAvailableRoomsByHotelId_reservaConMismoCheckin_excluyeHabitacionReservada() {
