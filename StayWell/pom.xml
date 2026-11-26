@@ -160,7 +160,7 @@
 				<artifactId>maven-checkstyle-plugin</artifactId>
 				<version>3.6.0</version>
 				<configuration>
-					<configLocation>google_checks.xml</configLocation>
+					<configLocation>checkstyle-staywell.xml</configLocation>
 					<consoleOutput>true</consoleOutput>
 					<failOnViolation>false</failOnViolation>
 				</configuration>
