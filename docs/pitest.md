@@ -49,7 +49,19 @@ Lo que más llama la atención son los controladores: estaban al 100 % de línea
 
 ### Elías
 
-<!-- Elías -->
+En la primera pasada mis clases quedaron en 72/77: `HotelServiceImpl` 36/38 y `RoomServiceImpl` 36/39, con 2 de ellos sin cobertura. Lancé PiTest solo sobre mis clases con:
+
+```
+mvn test-compile org.pitest:pitest-maven:mutationCoverage "-DtargetClasses=com.staywell.service.impl.HotelServiceImpl,com.staywell.service.impl.RoomServiceImpl"
+```
+
+**`RoomServiceImpl`, líneas 195 y 196: dos "negated conditional" sin cobertura.** Están en la condición de `getAllAvailableRoomsByHotelId`, en `checkIn.isAfter(r.getCheckinDate()) && checkIn.isBefore(r.getCheckinDate())` y en lo mismo con `checkOut`. Ningún test llegaba a evaluar el `isBefore`, porque para eso la parte `isAfter` tiene que ser cierta, y ningún caso tenía una reserva que empezara *antes* de las fechas pedidas: todas empezaban el mismo día o después. No es que no se pueda llegar, faltaba esa partición. Añadí `getAllAvailableRoomsByHotelId_reservaAnteriorALasFechas_devuelveTodasLasDisponibles` en `RoomServiceImplTest`: una reserva de los días 0 a 2 y se piden los días 5 a 7, así que las dos habitaciones tienen que salir libres. Con él se ejecutan los `isBefore` y los dos mutantes mueren.
+
+**`RoomServiceImpl`, línea 168: "removed call to `Hotel::setRooms`" en `removeRoom`.** Es el mismo caso que los `setReservations` de `ReservationServiceImpl`. El código saca la lista con `hotel.getRooms()`, le quita la habitación con `rooms.remove(room)` y luego hace `hotel.setRooms(rooms)` con **la misma** lista, que ya está modificada. Quitar esa llamada no cambia nada, así que es equivalente.
+
+**`HotelServiceImpl`, líneas 155 y 157: "removed call to `PrintStream::println`" en `getHotelsNearMe`.** Son los `System.out.println(111)` y `System.out.println(222)`. El único test que se da cuenta de que se quitan es el de BUG-39 (`HotelServiceImplConsoleOutputTest`, de Luis, que salió de CheckStyle), porque comprueba que no se escribe nada en la salida estándar. Ese test lleva `@Tag("bug")` y PiTest no ejecuta ese grupo, así que estos dos mutantes salen como supervivientes aunque haya un test que los mata. No tiene sentido escribir otro test que no sea `bug`: tendría que comprobar que el código **sí** imprime esas trazas, que es justo el defecto.
+
+Resultado en mis clases: de **72/77 a 74/77** (`RoomServiceImpl` pasa a 38/39). Los 3 que quedan son el equivalente de `setRooms` y los dos `println`, que solo mata un test `bug`.
 
 ### Martín
 
@@ -74,8 +86,8 @@ Los 4 sin cobertura de `LoginController` eran las lambdas de los `orElseThrow` (
 | `config.AppConfig` | 0/2 | 0/2 |
 | `ReservationServiceImpl` | 29/32 | 29/32 |
 | Clases de Luis | 45/45 | 45/45 |
-| Clases de Elías | 72/77 | 72/77 |
-| **Total** | **189/220 (86 %)**, strength 88 % | **204/220 (93 %)**, strength 94 % |
+| Clases de Elías | 72/77 | **74/77** |
+| **Total** | **189/220 (86 %)**, strength 88 % | **206/220 (94 %)**, strength 94 % |
 
 Los que quedan vivos en las clases de Martín, y por qué:
 
