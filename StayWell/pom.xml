@@ -15,6 +15,9 @@
 	<description>An online hotel booking system</description>
 	<properties>
 		<java.version>17</java.version>
+		<lombok.version>1.18.34</lombok.version>
+		<!-- Fuera del build normal: "bug" (defectos conocidos) y "performance" (JETM, se ejecutan aparte) -->
+		<excludedTestGroups>bug,performance</excludedTestGroups>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -94,6 +97,37 @@
 		    <scope>test</scope>
 		</dependency>
 
+		<!-- H2: base de datos en memoria para los tests (sustituye a MySQL) -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- jqwik: property-based testing on top of JUnit 5 -->
+		<dependency>
+			<groupId>net.jqwik</groupId>
+			<artifactId>jqwik</artifactId>
+			<version>1.9.3</version>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- ArchUnit: dynamic structural/architecture rules -->
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<version>1.4.1</version>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- JETM: lightweight performance measurement -->
+		<dependency>
+			<groupId>fm.void.jetm</groupId>
+			<artifactId>jetm</artifactId>
+			<version>1.2.3</version>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>
@@ -109,6 +143,98 @@
 						</exclude>
 					</excludes>
 				</configuration>
+			</plugin>
+
+			<!-- Surefire: excluye los tests de defectos conocidos (ver BUGS.md) -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${excludedTestGroups}</excludedGroups>
+				</configuration>
+			</plugin>
+
+			<!-- CheckStyle: static analysis, non-functional (style). Run with: mvn checkstyle:check -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>3.6.0</version>
+				<configuration>
+					<configLocation>google_checks.xml</configLocation>
+					<consoleOutput>true</consoleOutput>
+					<failOnViolation>false</failOnViolation>
+				</configuration>
+			</plugin>
+
+			<!-- SpotBugs: static analysis, functional (bug patterns). Run with: mvn spotbugs:check -->
+			<plugin>
+				<groupId>com.github.spotbugs</groupId>
+				<artifactId>spotbugs-maven-plugin</artifactId>
+				<version>4.9.3.0</version>
+				<configuration>
+					<failOnError>false</failOnError>
+				</configuration>
+			</plugin>
+
+			<!-- JaCoCo: code coverage. Instruments during `mvn test`, report with: mvn jacoco:report -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.13</version>
+				<configuration>
+					<!-- Solo medimos la lógica: fuera DTOs, entidades, enums, excepciones y el main -->
+					<excludes>
+						<exclude>com/staywell/dto/**</exclude>
+						<exclude>com/staywell/model/**</exclude>
+						<exclude>com/staywell/enums/**</exclude>
+						<exclude>com/staywell/exception/**</exclude>
+						<exclude>com/staywell/StayWellApplication*</exclude>
+					</excludes>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>test</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- PiTest: mutation testing. Run with: mvn org.pitest:pitest-maven:mutationCoverage -->
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+				<version>1.19.1</version>
+				<configuration>
+					<targetClasses>
+						<param>com.staywell.service.impl.*</param>
+					</targetClasses>
+					<targetTests>
+						<param>com.staywell.*</param>
+					</targetTests>
+					<excludedGroups>
+						<param>bug</param>
+						<param>performance</param>
+					</excludedGroups>
+					<excludedTestClasses>
+						<!-- ArchUnit rules aren't behavioral tests; mutating code can't "kill" a structural check -->
+						<param>com.staywell.architecture.*</param>
+					</excludedTestClasses>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-junit5-plugin</artifactId>
+						<version>1.2.2</version>
+					</dependency>
+				</dependencies>
 			</plugin>
 		</plugins>
 	</build>
