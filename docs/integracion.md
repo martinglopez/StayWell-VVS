@@ -84,4 +84,4 @@ Más adelante añadimos tests a partir de los mutantes que sobrevivían en PiTes
 
 ## Limitaciones
 
-- Martín: con el servicio mockeado no hay una prueba de punta a punta (HTTP, servicio y BD a la vez); eso lo cubren por partes los tests de servicio con H2. La rama de `LogoutController` para un usuario sin autenticar no se puede alcanzar por HTTP, porque la seguridad corta antes con 401 (ver `jacoco.md`).
+- Martín: con el servicio mockeado no hay una prueba de punta a punta (HTTP, servicio y BD a la vez); eso lo cubren por partes los tests de servicio con H2. La rama de `LogoutController` para un usuario sin autenticar no se puede alcanzar por HTTP, porque la seguridad corta antes con 401; se prueba aparte, como unidad (ver `jacoco.md`).
