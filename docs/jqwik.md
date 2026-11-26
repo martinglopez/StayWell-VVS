@@ -2,6 +2,8 @@
 
 ## Clasificación
 
+Pruebas **dinámicas**, de **caja negra** y **funcionales**, a nivel de **unidad**. La diferencia con JUnit es cómo se eligen los datos: en vez de ejemplos escogidos a mano, jqwik genera cientos de entradas aleatorias y comprueba una **propiedad** que se tiene que cumplir para todas. Es la "selección de datos aleatoria" de los apuntes, que complementa a las particiones y los valores límite. Cuando encuentra un fallo, reduce la entrada al contraejemplo más pequeño (*shrinking*).
+
 ## Luis
 
 `CustomerPasswordPropertyTest`: comprueba que `registerCustomer` acepta una contraseña **si y solo si** cumple la política anunciada (longitud ≥ 8, al menos una mayúscula, una minúscula, un dígito, un símbolo de `@#$%^&+=` y sin espacios en blanco). Se genera una cadena ASCII imprimible aleatoria con `Arbitraries.strings().withCharRange(32, 126)` (1000 ejecuciones por defecto).

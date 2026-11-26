@@ -45,7 +45,7 @@ Lo que más llama la atención son los controladores: estaban al 100 % de línea
 
 ### Luis
 
-<!-- Luis -->
+No hizo falta añadir nada: en `CustomerServiceImpl`, `AdminServiceImpl` y `CustomDetailsService` murieron los 45 mutantes en la primera pasada. Los tests de unidad ya comprobaban los efectos (`verify` sobre los DAO, la contraseña codificada, el valor devuelto) y no solo que no se lanzase una excepción.
 
 ### Elías
 
