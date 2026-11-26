@@ -162,6 +162,35 @@ class LoginControllerTest {
 		mvc.perform(login("/staywell/customers/login")).andExpect(status().isUnauthorized());
 	}
 
+	// Derivado de PiTest (NO_COVERAGE en las lambdas de orElseThrow): el mensaje de la
+	// BadCredentialsException llega al cliente. El código 400 es BUG-19; aquí solo se mira el mensaje.
+	@Test
+	@WithMockUser(username = EMAIL, roles = "CUSTOMER")
+	void customerLogin_usuarioInexistente_devuelveMensajeDeCredencialesInvalidas() throws Exception {
+		when(customerDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
+
+		mvc.perform(login("/staywell/customers/login"))
+				.andExpect(jsonPath("$.message").value("Invalid Username or password"));
+	}
+
+	@Test
+	@WithMockUser(username = EMAIL, roles = "HOTEL")
+	void hotelLogin_hotelInexistente_devuelveMensajeDeCredencialesInvalidas() throws Exception {
+		when(hotelDao.findByHotelEmail(EMAIL)).thenReturn(Optional.empty());
+
+		mvc.perform(login("/staywell/hotels/login"))
+				.andExpect(jsonPath("$.message").value("Invalid Username or password"));
+	}
+
+	@Test
+	@WithMockUser(username = EMAIL, roles = "ADMIN")
+	void adminLogin_adminInexistente_devuelveMensajeDeCredencialesInvalidas() throws Exception {
+		when(adminDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
+
+		mvc.perform(login("/staywell/admins/login"))
+				.andExpect(jsonPath("$.message").value("Invalid Username or password"));
+	}
+
 	// ---------------------------------------------------------- /hotels/login
 
 	@Test

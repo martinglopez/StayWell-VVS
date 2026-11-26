@@ -4,7 +4,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,10 +36,12 @@ class LogoutControllerTest {
 		mvc.perform(post("/staywell/" + who + "/logout")).andExpect(status().isOk());
 	}
 
-	@Test
-	@WithMockUser(roles = "CUSTOMER")
-	void logout_conLogin_devuelveMensajeDeConfirmacion() throws Exception {
-		mvc.perform(post("/staywell/customers/logout")).andExpect(content().string("You have been logged out"));
+	// Derivado de PiTest: con el mensaje solo en /customers sobrevivía "return null" en los otros dos.
+	@ParameterizedTest(name = "POST /staywell/{0}/logout con login -> mensaje de confirmación")
+	@ValueSource(strings = { "admins", "customers", "hotels" })
+	@WithMockUser
+	void logout_conLogin_devuelveMensajeDeConfirmacion(String who) throws Exception {
+		mvc.perform(post("/staywell/" + who + "/logout")).andExpect(content().string("You have been logged out"));
 	}
 
 	@ParameterizedTest(name = "POST /staywell/{0}/logout sin login -> 401")

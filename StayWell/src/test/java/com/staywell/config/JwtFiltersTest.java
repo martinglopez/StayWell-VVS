@@ -214,6 +214,17 @@ class JwtFiltersTest {
 		assertEquals(EMAIL, username);
 	}
 
+	// Añadido tras PiTest: sobrevivía el mutante que hace que populateAuthorities devuelva "".
+	@Test
+	void generar_loginConUsuarioAutenticado_elTokenLlevaLasAutoridades() throws Exception {
+		String emitido = tokenEmitidoPorElLogin();
+
+		Object authorities = Jwts.parserBuilder().setSigningKey(clave(SecurityConstants.JWT_KEY)).build()
+				.parseClaimsJws(emitido).getBody().get("authorities");
+
+		assertEquals("ROLE_CUSTOMER", authorities);
+	}
+
 	@Test
 	void generar_loginSinAutenticar_noEmiteToken() throws Exception {
 		MockHttpServletResponse response = new MockHttpServletResponse();

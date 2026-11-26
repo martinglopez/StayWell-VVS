@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -187,6 +188,17 @@ class HotelControllerTest {
 				.andExpect(status().isOk());
 	}
 
+	// Derivado de PiTest: con solo comprobar el 200 sobrevivía el mutante "return null".
+	@Test
+	@WithMockUser(roles = "HOTEL")
+	void updatePassword_hotel_devuelveElMensajeDelServicio() throws Exception {
+		when(hotelService.updatePassword(any())).thenReturn("Updated password");
+
+		mvc.perform(put(BASE + "/update/password").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"newPassword\":\"N3wPass@word\",\"currentPassword\":\"Passw0rd@\"}"))
+				.andExpect(content().string("Updated password"));
+	}
+
 	@Test
 	@WithMockUser(roles = "HOTEL")
 	void updateName_credencialesIncorrectas_devuelve400() throws Exception {
@@ -274,6 +286,15 @@ class HotelControllerTest {
 		mvc.perform(get(BASE + "/in-city/Coruña"));
 
 		verify(hotelService).getHotelsInCity("Coruña");
+	}
+
+	// Derivado de PiTest.
+	@Test
+	@WithMockUser(roles = "CUSTOMER")
+	void inCity_cliente_devuelveLosHotelesDelServicio() throws Exception {
+		when(hotelService.getHotelsInCity("Coruña")).thenReturn(List.of(sampleHotel()));
+
+		mvc.perform(get(BASE + "/in-city/Coruña")).andExpect(jsonPath("$[0].name").value("Hotel Riazor"));
 	}
 
 	// BUG-16: idem en /in-city/{city}.

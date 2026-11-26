@@ -213,8 +213,11 @@
 				<artifactId>pitest-maven</artifactId>
 				<version>1.19.1</version>
 				<configuration>
+					<!-- Servicios (incluye service.impl), controladores y filtros/configuracion de seguridad -->
 					<targetClasses>
-						<param>com.staywell.service.impl.*</param>
+						<param>com.staywell.service.*</param>
+						<param>com.staywell.controller.*</param>
+						<param>com.staywell.config.*</param>
 					</targetClasses>
 					<targetTests>
 						<param>com.staywell.*</param>

@@ -307,6 +307,15 @@ class ReservationControllerTest {
 		mvc.perform(get(BASE + "/get/by-customer")).andExpect(status().isOk());
 	}
 
+	// Derivado de PiTest: con solo comprobar el 200 sobrevivía el mutante "return null".
+	@Test
+	@WithMockUser(roles = "CUSTOMER")
+	void byCustomer_cliente_devuelveLaListaDelServicio() throws Exception {
+		when(reservationService.getAllReservationsOfCustomer()).thenReturn(List.of(sampleResponse()));
+
+		mvc.perform(get(BASE + "/get/by-customer")).andExpect(jsonPath("$[0].reservationId").value(5));
+	}
+
 	@Test
 	@WithMockUser(roles = "CUSTOMER")
 	void byCustomer_sinReservas_devuelve400() throws Exception {
@@ -338,6 +347,15 @@ class ReservationControllerTest {
 		when(reservationService.getReservationById(5L)).thenReturn(sampleResponse());
 
 		mvc.perform(get(BASE + "/get/by-id/5")).andExpect(status().isOk());
+	}
+
+	// Derivado de PiTest.
+	@Test
+	@WithMockUser(roles = "CUSTOMER")
+	void byId_existente_devuelveLaReserva() throws Exception {
+		when(reservationService.getReservationById(5L)).thenReturn(sampleResponse());
+
+		mvc.perform(get(BASE + "/get/by-id/5")).andExpect(jsonPath("$.hotelName").value("Hotel Riazor"));
 	}
 
 	@Test
