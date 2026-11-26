@@ -2,6 +2,8 @@
 
 ## Clasificación
 
+Pruebas de **unidad**, **dinámicas**, de **caja negra** y **funcionales**: se ejecuta cada método de servicio por separado y se compara lo que devuelve (o la excepción que lanza, o lo que guarda) con lo que debería hacer según su contrato. Para aislar la clase, los DAO y el `PasswordEncoder` se sustituyen por mocks de Mockito, que además permiten comprobar los efectos (`verify(dao).save(...)`). Es el equivalente a la familia xUnit de los apuntes, con sus tres etapas: preparación, invocación y aserción.
+
 ## Luis
 
 Clases: `CustomerServiceImpl`, `AdminServiceImpl`, `CustomDetailsService`. Mocks de Mockito para `CustomerDao`, `HotelDao`, `AdminDao`, `DeleteReasonDao` y `PasswordEncoder`; el usuario autenticado se simula con `SecurityTestUtils` (lo monta en `SecurityContextHolder`, que es lo que leen los `getCurrentLoggedIn*`).

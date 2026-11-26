@@ -2,6 +2,8 @@
 
 ## Clasificación
 
+Pruebas de **integración**, **dinámicas**, de **caja negra** y **funcionales**. Ya no se prueba una clase sola con todo lo demás simulado, sino varias piezas reales trabajando juntas, y se comprueba lo que sale por su interfaz. Cada uno lo hizo a una altura distinta: los repositorios contra una base de datos H2 (Luis), los servicios junto con los repositorios reales (Elías) y la capa web con la seguridad, la validación y el manejo de errores reales (Martín).
+
 ## Luis
 
 Tests de repositorio con `@DataJpaTest` + `@ActiveProfiles("test")` (H2 en memoria, `MODE=MySQL`): `AdminDaoTest`, `CustomerDaoTest`, `HotelDaoTest`, `RoomDaoTest`, `ReservationDaoTest` (31 tests). A diferencia de los tests con Mockito, aquí no se sustituye nada: se persisten entidades reales con `TestEntityManager` y se comprueba el comportamiento real de las `@Query` propias de cada DAO contra una base de datos real (aunque en memoria).
