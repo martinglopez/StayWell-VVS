@@ -39,7 +39,7 @@ Con todos los tests de los tres ya en `main`, antes de añadir nada por PiTest:
 | `config.*` (filtros JWT y `AppConfig`) | 15/22 |
 | **Total** | **189/220 (86 %)**, test strength 88 % |
 
-Lo que más llama la atención son los controladores: estaban al 100 % de líneas en JaCoCo y aun así sobrevivía un tercio de los mutantes.
+Lo que más llama la atención son los controladores: tenían 63 de 64 líneas cubiertas en JaCoCo y aun así sobrevivía un tercio de los mutantes.
 
 ## Tests derivados de los mutantes
 
@@ -70,7 +70,7 @@ Resultado en mis clases: de **72/77 a 74/77** (`RoomServiceImpl` pasa a 38/39). 
 - `HotelController`: `updatePassword` y `getHotelsInCity`.
 - `ReservationController`: reservas del cliente y reserva por id.
 - `RoomController`: `deleteRoom`.
-- `LogoutController`: el mensaje de los endpoints de logout.
+- `LogoutController`: el mensaje de los endpoints de logout. Además, el mutante sin cobertura de la rama de usuario no autenticado: por HTTP no se llega, pero lo matamos llamando al método directamente (`LogoutControllerUnitTest`). Lo hicimos al final, después de que Elías encontrara que dos condiciones que dábamos por imposibles en `RoomServiceImpl` sí se podían cubrir.
 
 Los 4 sin cobertura de `LoginController` eran las lambdas de los `orElseThrow` ("Invalid Username or password"): no había ningún test de un login con un usuario que no está en la BD que comprobara el mensaje. Añadimos ese test.
 
@@ -80,25 +80,24 @@ Los 4 sin cobertura de `LoginController` eran las lambdas de los `orElseThrow` (
 
 | Clases | Antes | Después |
 |---|---|---|
-| `controller.*` | 28/44 (64 %) | **42/44 (95 %)** |
+| `controller.*` | 28/44 (64 %) | **43/44 (98 %)** |
 | `config.JwtTokenGeneratorFilter` | 8/11 | 9/11 |
 | `config.JwtTokenValidatorFilter` | 7/9 | 7/9 |
 | `config.AppConfig` | 0/2 | 0/2 |
 | `ReservationServiceImpl` | 29/32 | 29/32 |
 | Clases de Luis | 45/45 | 45/45 |
 | Clases de Elías | 72/77 | **74/77** |
-| **Total** | **189/220 (86 %)**, strength 88 % | **206/220 (94 %)**, strength 94 % |
+| **Total** | **189/220 (86 %)**, strength 88 % | **207/220 (94 %)**, strength 94 % |
 
 Los que quedan vivos en las clases de Martín, y por qué:
 
 - **`ReservationServiceImpl`, 3 mutantes: "removed call to `setReservations`"** (líneas 106, 112 y 117 de `cancelReservation`). El código saca la lista con `getReservations()`, la modifica en el sitio con `remove()` y luego vuelve a poner **la misma** lista con `setReservations()`. Quitar esa llamada no cambia nada, así que son equivalentes.
 - **Filtros JWT, 4 mutantes: "removed call to `println`".** Son trazas de depuración (`System.out.println(1)`, el nombre de usuario...). Quitarlas no cambia el comportamiento; equivalentes. Se podrían matar capturando `System.out`, pero sería comprobar que el código imprime basura, justo lo contrario de lo que queremos (el `println` de `HotelServiceImpl` es BUG-39).
 - **`LogoutController`, "removed call to `SecurityContextLogoutHandler.logout`".** La aplicación es `STATELESS`: no hay sesión que invalidar y el contexto se crea de nuevo en cada petición, así que desde fuera no se nota. Equivalente.
-- **`LogoutController`, 1 sin cobertura**: la rama de usuario no autenticado, que no se puede alcanzar por HTTP (ver `jacoco.md`).
 - **`AppConfig`, 2 mutantes: devolver `null` en vez del `SecurityFilterChain` o del `PasswordEncoder`.** No conseguimos matarlos. Nuestra hipótesis es que los tests de controladores reutilizan el contexto de Spring que ya está en caché, y PiTest no llega a reconstruir esos beans con el mutante. No lo hemos confirmado.
 
 ## Limitaciones
 
 - Una pasada completa tarda unos minutos, así que durante el desarrollo lo lanzábamos por clases (`-DtargetClasses=...`).
 - Los tests `bug` no cuentan. Un mutante que solo detectaría un test `bug` aparece como superviviente; es lo que pasa con los `println` de `getHotelsNearMe`.
-- Con los mutadores por defecto no se generan mutantes de cosas como cambiar el orden de las llamadas o devolver otra colección distinta de la vacía, así que el 93 % no quiere decir que los tests detecten "el 93 % de los errores".
+- Con los mutadores por defecto no se generan mutantes de cosas como cambiar el orden de las llamadas o devolver otra colección distinta de la vacía, así que el 94 % no quiere decir que los tests detecten "el 94 % de los errores".

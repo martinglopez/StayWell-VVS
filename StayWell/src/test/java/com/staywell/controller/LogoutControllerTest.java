@@ -20,7 +20,8 @@ import com.staywell.config.AppConfig;
  *
  * <p>Particiones: los tres endpoints (admins, customers, hotels) × con login | sin login.
  * La rama {@code auth == null} del controlador es inalcanzable por HTTP: la cadena de
- * seguridad corta antes con 401 (código muerto).
+ * seguridad corta antes con 401. Se prueba llamando al método directamente en
+ * {@link LogoutControllerUnitTest}.
  */
 @WebMvcTest(LogoutController.class)
 @Import(AppConfig.class)

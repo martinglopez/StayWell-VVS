@@ -65,14 +65,14 @@ También es grave que la aplicación acepte reservas que se solapan (#5), porque
 
 ## Cobertura y mutación
 
-Con todos los tests del build normal (392):
+Con todos los tests del build normal (396):
 
-- **JaCoCo**: 575/576 líneas (99,8 %), 160/176 ramas (90,9 %) y 2721/2737 instrucciones (99,4 %), sobre servicios, controladores y configuración. Las ramas que faltan no se pueden alcanzar, y se justifican en [jacoco.md](jacoco.md).
-- **PiTest**: 220 mutantes. En la primera pasada murieron 189 (86 %); después de añadir los tests derivados de los supervivientes, 204 (93 %), con una *test strength* del 94 %. Los que quedan son, sobre todo, equivalentes; están explicados uno a uno en [pitest.md](pitest.md).
+- **JaCoCo**: 576/576 líneas (100 %), 166/176 ramas (94,3 %) y 2737/2737 instrucciones (100 %), sobre servicios, controladores y configuración. Las ramas que faltan no se pueden alcanzar (salvo una que solo recorre un test `bug`) y se justifican en [jacoco.md](jacoco.md).
+- **PiTest**: 220 mutantes. En la primera pasada murieron 189 (86 %); después de añadir los tests derivados de los supervivientes, 207 (94 %), con una *test strength* del 94 %. Los que quedan son, sobre todo, equivalentes; están explicados uno a uno en [pitest.md](pitest.md).
 
 | | Tests |
 |---|---|
-| Build normal (`mvn clean test`) | 392, todos en verde |
+| Build normal (`mvn clean test`) | 396, todos en verde |
 | `@Tag("bug")` | 105, fallan todos (cada uno por un bug documentado) |
 | `@Tag("performance")` (JETM) | 18 |
 
@@ -96,6 +96,6 @@ Si la ruta del proyecto tiene tildes o "ñ", PiTest no ejecuta ningún test; ver
 
 - Las pruebas con base de datos usan H2 en modo MySQL, no un MySQL real. Comprobamos que las consultas propias (incluida `CURDATE()`) funcionan en H2, pero no es exactamente el entorno de producción, y los tiempos de JETM tampoco lo son.
 - No hay una prueba de punta a punta que levante la aplicación entera (HTTP, servicio y base de datos a la vez). La cubrimos por partes: controladores con el servicio simulado y servicios con la base de datos real.
-- Las propiedades de jqwik usan datos aleatorios, así que los contraejemplos y alguna rama cubierta pueden cambiar de una ejecución a otra.
+- Las propiedades de jqwik usan datos aleatorios, así que el contraejemplo reducido puede cambiar de una ejecución a otra.
 - Hay 2 mutantes de `AppConfig` que no hemos conseguido matar ni explicar del todo (ver `pitest.md`).
 - De seguridad solo hemos probado los permisos por rol y los filtros JWT. Hay cosas que vimos leyendo el código y no tienen test: la contraseña de MySQL está en claro en `application.properties` (lo comenta Luis en `checkstyle.md`) y la clave para firmar los JWT está escrita en `SecurityConstants`.
