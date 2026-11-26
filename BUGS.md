@@ -10,3 +10,5 @@ mvn test -Dgroups=bug -DexcludedTestGroups=none
 
 | ID | Clase / línea | Descripción | Detectado por (test) | Herramienta | Autor |
 |----|---------------|-------------|----------------------|-------------|-------|
+| BUG-01 | `controller/LoginController.java:34,41,48` | El controlador accede directamente a los DAO (`AdminDao`, `CustomerDao`, `HotelDao`) sin pasar por la capa de servicios. | `LayeredArchitectureTest.controllersServicesAndRepositoriesRespectTheirLayers` | ArchUnit | Luis |
+| BUG-03 | paquetes `dto` / `model` | Ciclo de dependencias entre paquetes: varios DTOs de `dto.request`/`dto.response` referencian `model.Address`, y `model.Reservation` referencia `dto.Payment` (campo `@Embeddable`). | `DesignRulesTest.noCyclesBetweenTopLevelPackages` | ArchUnit | Luis |
