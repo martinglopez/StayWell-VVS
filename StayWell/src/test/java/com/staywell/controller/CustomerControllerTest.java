@@ -187,6 +187,28 @@ class CustomerControllerTest {
 				.andExpect(status().isOk());
 	}
 
+	// Derivado de PiTest: con solo comprobar el 200 sobrevivía el mutante "return null".
+	@Test
+	@WithMockUser(roles = "CUSTOMER")
+	void updatePassword_cliente_devuelveElMensajeDelServicio() throws Exception {
+		when(customerService.updatePassword(any())).thenReturn("Updated password");
+
+		mvc.perform(put(BASE + "/update/password").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"newPassword\":\"N3wPass@word\",\"currentPassword\":\"Passw0rd@\"}"))
+				.andExpect(content().string("Updated password"));
+	}
+
+	// Derivado de PiTest.
+	@Test
+	@WithMockUser(roles = "CUSTOMER")
+	void updatePhone_cliente_devuelveElMensajeDelServicio() throws Exception {
+		when(customerService.updatePhone(any())).thenReturn("Updated phone");
+
+		mvc.perform(put(BASE + "/update/phone").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"field\":\"6111111111\",\"password\":\"Passw0rd@\"}"))
+				.andExpect(content().string("Updated phone"));
+	}
+
 	@Test
 	@WithMockUser(roles = "CUSTOMER")
 	void updatePhone_cliente_devuelve200() throws Exception {
@@ -206,6 +228,16 @@ class CustomerControllerTest {
 
 		mvc.perform(delete(BASE + "/delete").contentType(MediaType.APPLICATION_JSON).content(UPDATE_JSON))
 				.andExpect(status().isOk());
+	}
+
+	// Derivado de PiTest.
+	@Test
+	@WithMockUser(roles = "CUSTOMER")
+	void delete_cliente_devuelveElMensajeDelServicio() throws Exception {
+		when(customerService.deleteCustomer(any())).thenReturn("Account scheduled for deletion");
+
+		mvc.perform(delete(BASE + "/delete").contentType(MediaType.APPLICATION_JSON).content(UPDATE_JSON))
+				.andExpect(content().string("Account scheduled for deletion"));
 	}
 
 	@Test
@@ -246,6 +278,16 @@ class CustomerControllerTest {
 		when(customerService.getToBeDeletedCustomers()).thenReturn(List.of());
 
 		mvc.perform(get(BASE + "/get/to-be-deleted")).andExpect(status().isOk());
+	}
+
+	// Derivado de PiTest.
+	@Test
+	@WithMockUser(roles = "ADMIN")
+	void toBeDeleted_admin_devuelveLaListaDelServicio() throws Exception {
+		when(customerService.getToBeDeletedCustomers())
+				.thenReturn(List.of(CustomerResponse.builder().customerId(1L).name("Ana").build()));
+
+		mvc.perform(get(BASE + "/get/to-be-deleted")).andExpect(jsonPath("$[0].name").value("Ana"));
 	}
 
 	// BUG-13: la regla hasRole("ADMIN") está puesta sobre "/staywell/customers/getToBeDeletedAccounts",

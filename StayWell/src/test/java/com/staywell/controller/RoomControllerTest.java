@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -257,6 +258,16 @@ class RoomControllerTest {
 
 		mvc.perform(delete(BASE + "/delete").contentType(MediaType.APPLICATION_JSON).content(UPDATE_JSON))
 				.andExpect(status().isOk());
+	}
+
+	// Derivado de PiTest: con solo comprobar el 200 sobrevivía el mutante "return null".
+	@Test
+	@WithMockUser(roles = "HOTEL")
+	void delete_hotel_devuelveElMensajeDelServicio() throws Exception {
+		when(roomService.removeRoom(any())).thenReturn("Room removed");
+
+		mvc.perform(delete(BASE + "/delete").contentType(MediaType.APPLICATION_JSON).content(UPDATE_JSON))
+				.andExpect(content().string("Room removed"));
 	}
 
 	@Test
