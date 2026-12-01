@@ -4,7 +4,7 @@
 
 ## Clasificación
 
-Dinámica (analiza el bytecode ya compilado, no el código fuente), de caja blanca (mira paquetes y dependencias internas) y estructural: no comprueba el resultado de ningún método, sino que el diseño respeta un conjunto de reglas arquitectónicas. Es una prueba de integración en el sentido de que las reglas atraviesan varias clases y paquetes a la vez.
+Dinámica (las reglas se ejecutan como tests de JUnit, sobre las clases ya compiladas), de caja blanca (mira paquetes y dependencias internas) y estructural: no comprueba el resultado de ningún método, sino que el diseño respeta un conjunto de reglas arquitectónicas. Es una prueba de integración en el sentido de que las reglas atraviesan varias clases y paquetes a la vez.
 
 ## Qué se probó
 
@@ -19,7 +19,7 @@ Dos ficheros, `architecture/LayeredArchitectureTest` y `architecture/DesignRules
 
 ## Diseño de los casos
 
-No hay "valores de entrada" como en un test unitario: cada regla es un escenario completo que ArchUnit evalúa sobre todas las clases compiladas. Lo que sí se diseñó con cuidado fue **qué aspectos estructurales distintos comprobar** (nomenclatura, capas, herencia, ciclos), para no repetir el mismo tipo de comprobación con otra sintaxis. Un detalle importante: `@AnalyzeClasses` por defecto analiza también las clases de test, así que en `DesignRulesTest` hay que excluirlas explícitamente (`importOptions = ImportOption.DoNotIncludeTests.class`); si no, las propias clases `*Test`/`*DaoTest` violan la regla de nomenclatura de repositorios y la de implementaciones de servicio, porque ni son interfaces `*Dao` ni acaban en `Impl`. Lo descubrí la primera vez que lo ejecuté: sin ese filtro, 3 de las 5 reglas fallaban por culpa de mis propios tests, no del código de producción.
+No hay "valores de entrada" como en un test unitario: cada regla es un escenario completo que ArchUnit evalúa sobre todas las clases compiladas. Lo que sí se diseñó con cuidado fue **qué aspectos estructurales distintos comprobar** (nomenclatura, capas, herencia, ciclos), para no repetir el mismo tipo de comprobación con otra sintaxis. Un detalle importante: `@AnalyzeClasses` por defecto analiza también las clases de test, así que en las dos clases hay que excluirlas explícitamente (`importOptions = ImportOption.DoNotIncludeTests.class`); si no, las propias clases `*Test`/`*DaoTest` violan la regla de nomenclatura de repositorios y la de implementaciones de servicio, porque ni son interfaces `*Dao` ni acaban en `Impl`. Lo descubrí la primera vez que lo ejecuté: sin ese filtro, 3 de las 5 reglas fallaban por culpa de mis propios tests, no del código de producción.
 
 ## Resultados
 
