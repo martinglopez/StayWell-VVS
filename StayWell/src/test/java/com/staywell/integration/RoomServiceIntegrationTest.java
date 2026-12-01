@@ -183,6 +183,8 @@ class RoomServiceIntegrationTest {
 		assertTrue(roomDao.findById(room.getRoomId()).isEmpty());
 	}
 
+	// Se lee dentro de la transacción del test, antes del rollback: ver BUG-47 en
+	// RoomServiceTransactionIntegrationTest.
 	@Test
 	void removeRoom_conReservaPendiente_quedaPersistidaComoNoDisponible() {
 		Hotel hotel = persistHotel();

@@ -39,21 +39,21 @@ Cómo diseñamos los casos, en general:
 
 ## Bugs encontrados
 
-Hemos encontrado **39 defectos**. Cada uno tiene su fila en [BUGS.md](../BUGS.md) y su issue en GitHub (el ID coincide con el número: BUG-05 es la #5). Cada issue la abrió quien encontró el fallo, y el commit que añade el test la referencia.
+Hemos encontrado **40 defectos**. Cada uno tiene su fila en [BUGS.md](../BUGS.md) y su issue en GitHub (el ID coincide con el número: BUG-05 es la #5). Cada issue la abrió quien encontró el fallo, y el commit que añade el test la referencia.
 
 | Herramienta con la que salió | Bugs |
 |---|---|
 | JUnit 5 + Mockito | #2, #5, #6, #8 a #11, #21 a #26, #28, #30, #32 a #35 |
 | `@WebMvcTest` | #7, #12 a #20 |
 | jqwik (confirma y reduce el contraejemplo) | #5, #25, #27, #28, #29, #30 |
-| Integración con H2 | #27, #29 |
+| Integración con H2 | #27, #29, #47 |
 | ArchUnit | #1, #3 |
 | SpotBugs | #4, #37 (y confirma #27 y #31) |
 | CheckStyle | #39 |
 | JETM | #36 |
 | Tests de los filtros JWT, a raíz de un hueco de JaCoCo | #38 |
 
-Por persona: Luis 5, Elías 17 y Martín 17.
+Por persona: Luis 5, Elías 17 y Martín 18.
 
 Los más serios, a nuestro juicio, son los de seguridad:
 - cualquiera puede registrarse como administrador sin login (#20);
@@ -73,7 +73,7 @@ Con todos los tests del build normal (396):
 | | Tests |
 |---|---|
 | Build normal (`mvn clean test`) | 396, todos en verde |
-| `@Tag("bug")` | 105, fallan todos (cada uno por un bug documentado) |
+| `@Tag("bug")` | 106, fallan todos (cada uno por un bug documentado) |
 | `@Tag("performance")` (JETM) | 18 |
 
 ## Cómo ejecutar las pruebas
