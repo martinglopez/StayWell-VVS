@@ -43,7 +43,7 @@ Clases: `HotelServiceImpl` (`HotelServiceImplTest`) y `RoomServiceImpl` (`RoomSe
 - `getAllAvailableRoomsByHotelId`: hotel existe | no existe; 0, 1 o varias habitaciones disponibles; reserva en otras fechas | con el mismo check-in | que contiene las fechas pedidas | contenida en ellas (BUG-29) | de otra habitación que empieza el día de salida (BUG-30); posición de la habitación reservada en la lista: penúltima | última o única (BUG-28); id de habitación 127 | 1000 en otra instancia (BUG-31).
 - `getAllRoomsByHotel`: 0 habitaciones | 1 (frontera) | varias, incluidas las no disponibles.
 
-En `mvn test` se ejecutan 51 casos de `HotelServiceImplTest` y 59 de `RoomServiceImplTest` (contando cada valor de los `@ParameterizedTest`). Los que demuestran bugs llevan `@Tag("bug")`: 16 ejecuciones en Hotel y 24 en Room, y todas fallan, que es lo esperado mientras el bug siga ahí. Desde `StayWell/`: `mvn test -Dtest=HotelServiceImplTest,RoomServiceImplTest`, y para los de bug `mvn test -Dgroups=bug -DexcludedTestGroups=none -Dtest=HotelServiceImplTest,RoomServiceImplTest`.
+En `mvn test` se ejecutan 51 casos de `HotelServiceImplTest` y 60 de `RoomServiceImplTest` (contando cada valor de los `@ParameterizedTest`). Los que demuestran bugs llevan `@Tag("bug")`: 16 ejecuciones en Hotel y 24 en Room, y todas fallan, que es lo esperado mientras el bug siga ahí. Desde `StayWell/`: `mvn test -Dtest=HotelServiceImplTest,RoomServiceImplTest`, y para los de bug `mvn test -Dgroups=bug -DexcludedTestGroups=none -Dtest=HotelServiceImplTest,RoomServiceImplTest`.
 
 ## Martín
 
@@ -84,7 +84,7 @@ Test: `config/JwtFiltersTest`. Los escribimos al ver en JaCoCo que `JwtTokenVali
 - Validador. Cabecera ausente, `Bearer` + token válido, token firmado con otra clave, caducado, mal formado, y `"Bearer"` a secas (6 caracteres, justo uno menos de lo que corta el `substring(7)`). Además, ruta de login, donde el filtro no actúa, frente a cualquier otra ruta.
 - Generador. Login con usuario autenticado, sin autenticar, y una ruta que no es de login.
 
-Resultado: 16 en verde y 3 `bug`. Los dos filtros quedan con todas sus líneas y ramas cubiertas.
+Resultado: 17 en verde y 3 `bug`. Los dos filtros quedan con todas sus líneas y ramas cubiertas.
 
 ## Bugs encontrados
 

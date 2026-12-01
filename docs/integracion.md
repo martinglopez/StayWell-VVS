@@ -27,7 +27,7 @@ Qué aporta respecto a los tests con Mockito, donde soy yo quien decide lo que d
 - **Las actualizaciones `@Modifying`.** `updateName`, `updateHotelType` y `updatePrice` hacen el `UPDATE` directamente en la base de datos; se comprueba volviendo a leer la entidad. También que con credenciales incorrectas no se toca nada.
 - **BCrypt real** (con coste 4 para que sea rápido). `registerHotel` guarda un hash con el que `matches` valida la contraseña original, y después de `updatePassword` la nueva contraseña sirve para autenticarse.
 - **`CURDATE()` en `getPendingReservationsOfHotel`.** Una reserva que ya terminó (checkout ayer) no cuenta como pendiente y no quita la habitación, aunque coincida el check-in.
-- **Borrados.** `removeRoom` sin reservas hace desaparecer la habitación de la base de datos; con una reserva `BOOKED` la habitación sigue ahí, marcada como no disponible.
+- **Borrados.** `removeRoom` sin reservas hace desaparecer la habitación de la base de datos; con una reserva `BOOKED` la habitación sigue ahí, marcada como no disponible. Esto último se lee dentro de la transacción del test; con la transacción propia del servicio no se mantiene (BUG-47, en la sección de Martín).
 - **BUG-27 con datos reales.** Con un mock podría parecer que el `==` de `addRoom` falla solo porque el test construye los objetos de una manera concreta. Aquí los números se leen de H2 y Hibernate crea objetos `Integer` nuevos: con 127 se detecta el duplicado y con 128 no. Así se ve que el bug pasa en ejecución real.
 - **BUG-29 con datos reales.** Una reserva guardada que contiene las fechas pedidas no excluye la habitación.
 
@@ -64,23 +64,25 @@ Valores límite de las validaciones:
 
 Un detalle que nos costó encontrar: los filtros JWT deciden si actúan mirando `request.getServletPath()`, y MockMvc lo deja vacío. En los tests de login hay que ponerlo a mano (`.servletPath(...)`); si no, el filtro que genera el token no se ejecuta.
 
-Resultado: 105 tests en verde y 29 `bug`.
+Resultado: 119 tests en verde y 29 `bug`.
 
 | Clase | Verde | `bug` |
 |---|---|---|
 | `AdminControllerTest` | 4 | 3 |
-| `CustomerControllerTest` | 17 | 6 |
-| `HotelControllerTest` | 21 | 4 |
-| `LoginControllerTest` | 7 | 5 |
-| `LogoutControllerTest` | 7 | 0 |
-| `ReservationControllerTest` | 23 | 7 |
-| `RoomControllerTest` | 26 | 4 |
+| `CustomerControllerTest` | 21 | 6 |
+| `HotelControllerTest` | 23 | 4 |
+| `LoginControllerTest` | 10 | 5 |
+| `LogoutControllerTest` | 9 | 0 |
+| `ReservationControllerTest` | 25 | 7 |
+| `RoomControllerTest` | 27 | 4 |
 
-Más adelante añadimos tests a partir de los mutantes que sobrevivían en PiTest; están explicados en `pitest.md`.
+Incluye los tests que añadimos a partir de los mutantes que sobrevivían en PiTest; están explicados en `pitest.md`.
+
+Aparte de la capa web está `integration/RoomServiceTransactionIntegrationTest` (1 test, `bug`). `@DataJpaTest` mete cada test en una transacción, el servicio se une a ella y los datos se leen antes del rollback, así que un cambio que en ejecución real se deshace parece guardado. Con `@Transactional(propagation = Propagation.NOT_SUPPORTED)` el servicio abre y cierra su propia transacción, y así se ve que `removeRoom` deshace el "no disponible" al lanzar la excepción. Como no hay rollback del test, los datos se borran en `@AfterEach`.
 
 ## Bugs encontrados
 
-- Martín: #7 y #12 (faltan `@Valid`), #13, #14, #15 y #20 (seguridad por rol), #16 (302 en vez de 200), #17 (el login devuelve el hash de la contraseña), #18 (recursión infinita en el JSON) y #19 (login fallido devuelve 400).
+- Martín: #7 y #12 (faltan `@Valid`), #13, #14, #15 y #20 (seguridad por rol), #16 (302 en vez de 200), #17 (el login devuelve el hash de la contraseña), #18 (recursión infinita en el JSON), #19 (login fallido devuelve 400) y #47 (rollback en `removeRoom`).
 
 ## Limitaciones
 

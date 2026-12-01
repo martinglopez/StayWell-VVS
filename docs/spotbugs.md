@@ -20,17 +20,17 @@ Igual que con ArchUnit y CheckStyle, no hay "casos" que diseñar: SpotBugs aplic
 
 | Tipo | Nº | Clasificación |
 |---|---|---|
-| `EI_EXPOSE_REP2` | 87 | Falso positivo esperado |
-| `EI_EXPOSE_REP` | 30 | Falso positivo esperado |
-| `RC_REF_COMPARISON` | 3 | Real, dominio de Elías |
-| `DM_DEFAULT_ENCODING` | 3 | Real, impacto bajo |
-| `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` | 2 | **Real → BUG-04** |
-| `DM_BOXED_PRIMITIVE_FOR_PARSING` | 2 | Real, impacto bajo, dominio de Elías |
+| `EI_EXPOSE_REP2` | 86 | Falso positivo esperado |
+| `EI_EXPOSE_REP` | 29 | Falso positivo esperado |
+| `RC_REF_COMPARISON` | 2 | Real, dominio de Elías |
+| `DM_DEFAULT_ENCODING` | 2 | Real, impacto bajo |
+| `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` | 1 | **Real → BUG-04** |
+| `DM_BOXED_PRIMITIVE_FOR_PARSING` | 1 | Real, impacto bajo, dominio de Elías |
 
 Detalle:
 
-- **`EI_EXPOSE_REP` / `EI_EXPOSE_REP2` (117 avisos, 97 % del total).** Los getters/builders de Lombok en las entidades JPA (`Hotel`, `Reservation`, `Customer`, `Room`...) y los constructores `@AllArgsConstructor` de los `*ServiceImpl` devuelven o almacenan referencias directas a objetos y colecciones mutables. Es el patrón estándar de una entidad JPA con Lombok y de inyección de dependencias por constructor; "corregirlo" implicaría copias defensivas en cada getter/constructor, fuera de la regla de no tocar `src/main`.
-- **`RC_REF_COMPARISON` (3 avisos) → `RoomServiceImpl`.** Compara `Integer`/`Long` con `==` en vez de `.equals(...)`. Confirma de forma independiente los bugs de Elías sobre el número de habitación fuera de la caché de `Integer` (> 127).
+- **`EI_EXPOSE_REP` / `EI_EXPOSE_REP2` (115 avisos, 95 % del total).** Los getters/builders de Lombok en las entidades JPA (`Hotel`, `Reservation`, `Customer`, `Room`...) y los constructores `@AllArgsConstructor` de los `*ServiceImpl` devuelven o almacenan referencias directas a objetos y colecciones mutables. Es el patrón estándar de una entidad JPA con Lombok y de inyección de dependencias por constructor; "corregirlo" implicaría copias defensivas en cada getter/constructor, fuera de la regla de no tocar `src/main`.
+- **`RC_REF_COMPARISON` (2 avisos) → `RoomServiceImpl`.** Compara `Integer`/`Long` con `==` en vez de `.equals(...)`. Confirma de forma independiente los bugs de Elías sobre el número de habitación fuera de la caché de `Integer` (> 127).
 - **`DM_BOXED_PRIMITIVE_FOR_PARSING` → `RoomServiceImpl.updatePrice`.** Usa un envoltorio para parsear en vez del método estático primitivo. Ineficiencia, no un fallo de comportamiento.
 - **`NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` → `GlobalExceptionHandler.myInvalidDataExpHandler` (línea 20).** Puede lanzar `NullPointerException` si `getFieldError()` devuelve `null` (error de validación a nivel de objeto, no de campo). Reproducido con `GlobalExceptionHandlerTest` (`@Tag("bug")`): se construye una `MethodArgumentNotValidException` real (no un mock, porque Mockito no puede mockearla de forma fiable) con un `BindingResult` cuyo `getFieldError()` devuelve `null`, y se comprueba que el manejador no debería lanzar `NullPointerException`.
 - **`DM_DEFAULT_ENCODING` (2 avisos) → `JwtTokenGeneratorFilter` / `JwtTokenValidatorFilter`.** Usan `.getBytes()` sin especificar `UTF-8` al construir la clave HMAC. La clave es una constante ASCII fija, así que en la práctica no cambia de valor entre plataformas, pero depende implícitamente del `file.encoding` de la JVM.

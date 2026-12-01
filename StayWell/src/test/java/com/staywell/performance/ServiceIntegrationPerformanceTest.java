@@ -177,7 +177,7 @@ class ServiceIntegrationPerformanceTest {
 		return statistics;
 	}
 
-	// BUG-36: relaciones EAGER -> 1 + 5*N consultas (problema N+1).
+	// BUG-36: relaciones EAGER -> 1 + 4*N consultas (problema N+1).
 	@Tag("bug")
 	@ParameterizedTest(name = "n = {0}")
 	@ValueSource(ints = { 10, 100 })

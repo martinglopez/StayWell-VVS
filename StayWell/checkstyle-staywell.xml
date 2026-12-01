@@ -12,7 +12,7 @@
 
 	<module name="TreeWalker">
 
-		<!-- Trazas de depuración olvidadas en producción (BUG-04 del equipo, en HotelServiceImpl) -->
+		<!-- Trazas de depuración olvidadas en producción (BUG-39, en HotelServiceImpl) -->
 		<module name="RegexpSinglelineJava">
 			<property name="format" value="System\.out\.print"/>
 			<property name="message" value="No dejar System.out.print(ln) en codigo de produccion"/>
