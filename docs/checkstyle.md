@@ -61,9 +61,9 @@ El 100 % son de estilo (el proyecto original usa tabuladores, no sigue el orden 
 
 ## Bugs encontrados
 
-- **`HotelServiceImpl.getHotelsNearMe`, líneas 155 y 157**: `System.out.println(111)` / `System.out.println(222)`, trazas de depuración en producción. Demostrado con `HotelServiceImplConsoleOutputTest.getHotelsNearMe_ejecucionCorrecta_noEscribeNadaEnLaSalidaEstandar` (`@Tag("bug")`). Issue abierta aparte de las 37 originales (su número lo da GitHub al crearla; ver fila "BUG-N" en `BUGS.md`).
-- **`JwtTokenGeneratorFilter` (líneas 30 y 35) y `JwtTokenValidatorFilter` (líneas 39 y 50)**: las mismas trazas de depuración en los filtros JWT. No se ha escrito un test para esto (son clases de filtro, fuera de mi bloque), se lo paso a Martín porque además está mirando la cobertura de `JwtTokenValidatorFilter`.
-- **Pista para Martín**: en `JwtTokenValidatorFilter` línea 37, el `MagicNumber` que salta es el número `7`, que corresponde a un `substring(7)`. Coincide con lo que ya tenía anotado en la memoria: si el generador no añade el prefijo `Bearer ` y el validador siempre recorta 7 caracteres, el validador puede estar cortando el propio token en vez del prefijo. No lo he confirmado con un test (es su bloque de la rúbrica, no el mío), solo dejo la pista.
+- **`HotelServiceImpl.getHotelsNearMe`, líneas 155 y 157**: `System.out.println(111)` / `System.out.println(222)`, trazas de depuración en producción. Demostrado con `HotelServiceImplConsoleOutputTest.getHotelsNearMe_ejecucionCorrecta_noEscribeNadaEnLaSalidaEstandar` (`@Tag("bug")`). Es BUG-39 (#39).
+- **`JwtTokenGeneratorFilter` (líneas 30 y 35) y `JwtTokenValidatorFilter` (líneas 39 y 50)**: las mismas trazas de depuración en los filtros JWT. No se ha escrito un test para esto porque son clases de filtro, fuera de mi bloque.
+- **`JwtTokenValidatorFilter`, línea 37**: el `MagicNumber` que salta es el `7` de `substring(7)`. El validador recorta siempre 7 caracteres sin comprobar el prefijo `Bearer `. Martín lo confirmó con tests: es BUG-38 (#38).
 
 ## Limitaciones
 
