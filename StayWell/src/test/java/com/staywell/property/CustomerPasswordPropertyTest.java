@@ -25,13 +25,11 @@ import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 
 /**
- * Propiedad (no ejemplos sueltos): para cualquier cadena ASCII imprimible,
- * registerCustomer() la acepta como contrasena si y solo si cumple, de forma
- * independiente del codigo de produccion, la politica anunciada: longitud >= 8,
- * al menos una minuscula, una mayuscula, un digito, un simbolo de @#$%^&+= y sin
- * espacios en blanco. El oraculo se reimplementa aqui a mano (no se reutiliza el
- * regex de CustomerServiceImpl) para no "copiar el bug" del propio codigo bajo
- * prueba.
+ * Propiedad: para cualquier cadena ASCII imprimible, registerCustomer() la acepta como
+ * contrasena si y solo si cumple la politica: longitud >= 8, al menos una minuscula, una
+ * mayuscula, un digito, un simbolo de @#$%^&+= y sin espacios. La comprobacion esta hecha a
+ * mano en el test, sin usar el regex de CustomerServiceImpl, porque si usara el mismo regex
+ * un fallo en el no se veria.
  */
 class CustomerPasswordPropertyTest {
 

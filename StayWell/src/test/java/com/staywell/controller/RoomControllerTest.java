@@ -32,20 +32,14 @@ import com.staywell.dto.response.RoomResponse;
 import com.staywell.exception.RoomException;
 import com.staywell.service.RoomService;
 
-/**
- * Tests de {@link RoomController} con {@code @WebMvcTest} + MockMvc y la seguridad real de
- * {@link AppConfig}. Técnica: dinámica, funcional, caja negra.
- *
- * <p>Particiones:
- * <ul>
- * <li>Alta {@code POST /add} (única regla por rol de AppConfig: HOTEL): sin login (401) |
- *     CUSTOMER (403) | HOTEL (201).</li>
- * <li>DTO {@code RoomRequest}: precio 99 / 100 (límites de {@code @Min(100)}); número de
- *     habitación 0 / 1 y personas 0 / 1 (límites de {@code @Min(1)}); sin tipo ({@code @NotNull}).</li>
- * <li>Actualizar y borrar: HOTEL (2xx) | CUSTOMER (debería ser 403) | excepción (400).</li>
- * <li>Consultas GET: datos (debería ser 200); {@code DateRequest} con fecha pasada (400).</li>
- * </ul>
- */
+// Tests de RoomController con @WebMvcTest, MockMvc y la seguridad de AppConfig.
+// Casos:
+// - POST /add, que es la única ruta con rol en AppConfig (HOTEL): sin login (401),
+//   CUSTOMER (403), HOTEL (201)
+// - RoomRequest: precio 99 / 100 (@Min(100)), número de habitación 0 / 1 y personas 0 / 1
+//   (@Min(1)), sin tipo (@NotNull)
+// - cambiar y borrar: HOTEL (2xx), CUSTOMER (debería ser 403), excepción del servicio (400)
+// - consultas GET: con datos (debería ser 200), fecha de entrada pasada (400)
 @WebMvcTest(RoomController.class)
 @Import(AppConfig.class)
 class RoomControllerTest {

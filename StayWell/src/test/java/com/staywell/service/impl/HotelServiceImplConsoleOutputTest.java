@@ -21,11 +21,9 @@ import com.staywell.repository.HotelDao;
 import com.staywell.support.SecurityTestUtils;
 
 /**
- * Hallazgo de CheckStyle (regla propia RegexpSinglelineJava,
- * checkstyle-staywell.xml): getHotelsNearMe deja dos
- * System.out.println(111) / System.out.println(222) de depuracion en
- * codigo de produccion. Clase de HotelServiceImpl, pero el hallazgo sale
- * de la herramienta de analisis estatico de Luis.
+ * Sale de CheckStyle (regla propia RegexpSinglelineJava en checkstyle-staywell.xml):
+ * getHotelsNearMe deja dos System.out.println(111) / System.out.println(222) de depuracion
+ * en el codigo. La clase probada es HotelServiceImpl, pero esto sale del analisis estatico.
  */
 class HotelServiceImplConsoleOutputTest {
 

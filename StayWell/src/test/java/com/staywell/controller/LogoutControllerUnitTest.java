@@ -10,16 +10,10 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 
-/**
- * Tests de unidad de {@link LogoutController}, llamando a los métodos directamente (sin Spring).
- *
- * <p>Por HTTP no se puede llegar a la rama de usuario no autenticado, porque la seguridad corta
- * antes con 401 (ver {@link LogoutControllerTest}). Como unidad, el controlador sí la tiene, y
- * PiTest y JaCoCo la marcaban sin cubrir.
- *
- * <p>Particiones de {@code auth}: {@code null} | token sin autenticar | token autenticado
- * (este último ya está cubierto por {@link LogoutControllerTest}).
- */
+// Tests de unidad de LogoutController: se llama a los métodos directamente, sin Spring.
+// Por HTTP no se llega a la rama del usuario sin autenticar (ver LogoutControllerTest), pero
+// JaCoCo y PiTest la marcaban sin cubrir.
+// Casos de auth: null / token sin autenticar. El token autenticado ya está en LogoutControllerTest.
 class LogoutControllerUnitTest {
 
 	private final LogoutController controller = new LogoutController();

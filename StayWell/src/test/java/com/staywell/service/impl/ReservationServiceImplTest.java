@@ -50,45 +50,31 @@ import com.staywell.repository.ReservationDao;
 import com.staywell.repository.RoomDao;
 import com.staywell.support.SecurityTestUtils;
 
-/**
- * Tests unitarios de {@link ReservationServiceImpl} (JUnit 5 + Mockito).
- * Técnica: prueba dinámica, funcional, de caja negra; casos diseñados por
- * partición de equivalencia y análisis de valores límite.
- *
- * <p>Las fechas de {@code createReservation} son relativas a {@code BASE}
- * (hoy + 30 días). La reserva existente ocupa [d(10), d(15)): el día de
- * checkout queda libre para el siguiente huésped.
- *
- * <ul>
- * <li><b>createReservation</b>
- *   <ul>
- *   <li>Habitación: existe (válida) | no existe (inválida).</li>
- *   <li>Fechas nuevas frente a la existente: disjunta antes (3-6) |
- *       contigua antes, checkout = checkin existente (5-10, límite) |
- *       mismo checkin (10-x) | dentro (12-14) | termina dentro (8-12) |
- *       la contiene (8-20) | primera noche = última noche existente (14-18, límite) |
- *       contigua después, checkin = checkout existente (15-18, límite) |
- *       disjunta después (20-25).</li>
- *   <li>Habitación disponible: sí | no.</li>
- *   <li>Personas frente a la capacidad (2): igual (límite) | capacidad + 1 (límite) | muy por encima.</li>
- *   <li>Orden de las fechas: checkout posterior | igual al checkin (límite) | anterior.</li>
- *   <li>Cliente autenticado: existe en BD | no existe.</li>
- *   </ul></li>
- * <li><b>cancelReservation</b>
- *   <ul>
- *   <li>Reserva: existe | no existe.</li>
- *   <li>Check-in respecto a hoy: ayer | hoy (límite) | mañana (límite).</li>
- *   <li>Propietario: el cliente autenticado | otro cliente.</li>
- *   </ul></li>
- * <li><b>getAllReservationsOfHotel / OfCustomer</b>: lista vacía | no vacía; usuario autenticado existe | no existe.</li>
- * <li><b>getReservationById</b>: existe | no existe.</li>
- * </ul>
- *
- * <p>Un único assert (o un {@code verify}) por test. Los tests {@code @Tag("bug")}
- * afirman el comportamiento correcto y fallan mientras el defecto exista
- * (ver {@code BUGS.md}); se ejecutan con
- * {@code mvn test -Dgroups=bug -DexcludedTestGroups=none}.
- */
+// Tests de unidad de ReservationServiceImpl con JUnit 5 y Mockito (los DAO son mocks).
+//
+// Fechas: BASE es hoy + 30 días y d(n) es BASE + n. La reserva que ya existe va del día 10
+// al 15. El 15 es el día de salida, así que ese día la habitación ya está libre.
+//
+// Casos de createReservation:
+// - habitación: existe / no existe
+// - fechas frente a la reserva 10-15: antes (3-6), sale el día que entra la otra (5-10, límite),
+//   mismo día de entrada (10-x), dentro (12-14), empieza dentro (12-20), acaba dentro (8-12),
+//   la contiene (8-20), comparte una sola noche (14-18, límite), entra el día que sale la otra
+//   (15-18, límite), después (20-25)
+// - habitación disponible / no disponible
+// - personas: igual a la capacidad (2, límite), una más (3, límite), muchas más (10)
+// - salida después de la entrada / el mismo día (límite) / antes
+// - cliente con sesión: existe en la BD / no existe
+//
+// Casos de cancelReservation:
+// - reserva: existe / no existe
+// - entrada: ayer / hoy (límite) / mañana (límite)
+// - la reserva es del cliente / de otro cliente
+//
+// Consultas: lista vacía / con datos, usuario existe / no existe, reserva por id existe / no.
+//
+// Un assert o un verify por test. Los @Tag("bug") comprueban lo correcto y fallan mientras el
+// bug siga ahí (ver BUGS.md).
 @ExtendWith(MockitoExtension.class)
 class ReservationServiceImplTest {
 

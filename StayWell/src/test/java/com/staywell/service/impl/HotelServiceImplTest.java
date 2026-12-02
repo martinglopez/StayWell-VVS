@@ -43,25 +43,22 @@ import com.staywell.repository.CustomerDao;
 import com.staywell.repository.HotelDao;
 import com.staywell.support.SecurityTestUtils;
 
-/**
- * Pruebas de unidad de {@link HotelServiceImpl} (caja negra, con mocks de los DAO y del PasswordEncoder).
+/*
+ * Pruebas de unidad de HotelServiceImpl. Los DAO y el PasswordEncoder son mocks.
+ * Particiones y valores frontera de cada método (V = válido, I = inválido):
  *
- * <p>Clases de equivalencia y valores frontera por método:
- * <ul>
- * <li><b>registerHotel</b>: email {nuevo (V), ya usado por un cliente (I), ya usado por un hotel (I)};
- * nombre {libre en la ciudad (V), ya existe en la ciudad (I)}; contraseña {cumple la política (V),
- * débil (I, BUG-25)}; dirección {presente (V), nula (I, BUG-26)}.</li>
- * <li><b>update{Name,Phone,Telephone,HotelType}</b>: credenciales {correctas (V), incorrectas (I)};
- * hotel autenticado {existe (V), no existe (I, BUG-22)}; para HotelType el campo {primer valor del
- * enum HOTEL, último TINY_HOUSE (V, frontera); valor inexistente, minúsculas, cadena vacía (I, BUG-24)}.</li>
- * <li><b>updatePassword</b>: contraseña actual {correcta (V), incorrecta (I)}; nueva contraseña
- * {8 caracteres válida (V, frontera), 7 caracteres (I, frontera), sin mayúscula, sin minúscula,
- * sin dígito, sin símbolo, con espacio (I)}.</li>
- * <li><b>getHotelById</b>: id {existe (V), no existe (I)}.</li>
- * <li><b>getHotelsNearMe</b>: hoteles en la ciudad del cliente {0 (I), 1 (V, frontera), varios (V)};
- * cliente autenticado {existe (V), no existe (I, BUG-23)}.</li>
- * <li><b>getHotelsInCity</b>: hoteles en la ciudad {0 (I), 1 (V, frontera), varios (V)}.</li>
- * </ul>
+ * registerHotel: email nuevo (V) / ya usado por un cliente (I) / ya usado por un hotel (I);
+ *   nombre libre en la ciudad (V) / repetido (I); contraseña que cumple la política (V) /
+ *   débil (I, BUG-25); dirección (V) / nula (I, BUG-26).
+ * updateName, updatePhone, updateTelephone, updateHotelType: credenciales correctas (V) /
+ *   incorrectas (I); hotel autenticado existe (V) / no existe (I, BUG-22). En updateHotelType,
+ *   HOTEL y TINY_HOUSE, primer y último valor del enum (V); CASTLE, "hotel" y "" (I, BUG-24).
+ * updatePassword: contraseña actual correcta (V) / incorrecta (I); nueva de 8 caracteres (V) /
+ *   de 7 (I), sin mayúscula, sin minúscula, sin dígito, sin símbolo, con espacio (I).
+ * getHotelById: existe (V) / no existe (I).
+ * getHotelsNearMe: 0 hoteles en la ciudad del cliente (I), 1 (V), varios (V); cliente
+ *   autenticado existe (V) / no existe (I, BUG-23).
+ * getHotelsInCity: 0 hoteles (I), 1 (V), varios (V).
  */
 @ExtendWith(MockitoExtension.class)
 class HotelServiceImplTest {

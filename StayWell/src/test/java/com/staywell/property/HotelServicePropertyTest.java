@@ -31,19 +31,16 @@ import net.jqwik.api.Provide;
 import net.jqwik.api.Tag;
 import net.jqwik.api.lifecycle.AfterTry;
 
-/**
- * Propiedades de la política de contraseñas de {@link HotelServiceImpl} con jqwik.
+/*
+ * Propiedades de la política de contraseñas de HotelServiceImpl con jqwik.
  *
- * <p>Política (oráculo independiente de la expresión regular del código): longitud >= 8, al menos un
- * dígito, una minúscula, una mayúscula, un símbolo de {@code @#$%^&+=} y ningún espacio en blanco.
- * Las contraseñas se generan sobre un alfabeto que mezcla todas esas clases, más espacios y símbolos
- * que no cuentan ({@code !*}), para que aparezcan tanto válidas como inválidas.
+ * La política se comprueba con meetsPolicy, escrita a mano y no con la expresión regular del
+ * código: 8 caracteres o más, un dígito, una minúscula, una mayúscula, un símbolo de @#$%^&+= y
+ * ningún espacio. Las contraseñas salen de un alfabeto con todo eso, más espacios y símbolos que
+ * no cuentan (! y *), para que haya válidas e inválidas.
  *
- * <ul>
- * <li><b>updatePassword</b>: la nueva contraseña se guarda si y solo si cumple la política (se cumple).</li>
- * <li><b>registerHotel</b>: el registro se acepta si y solo si la contraseña cumple la política (BUG-25:
- * jqwik encuentra una contraseña débil aceptada).</li>
- * </ul>
+ * updatePassword: la nueva contraseña se guarda si y solo si cumple la política (se cumple).
+ * registerHotel: el registro se acepta si y solo si cumple la política (falla, BUG-25).
  */
 class HotelServicePropertyTest {
 

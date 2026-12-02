@@ -14,15 +14,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.staywell.config.AppConfig;
 
-/**
- * Tests de {@link LogoutController} con {@code @WebMvcTest} + MockMvc y la seguridad real de
- * {@link AppConfig}. Técnica: dinámica, funcional, caja negra.
- *
- * <p>Particiones: los tres endpoints (admins, customers, hotels) × con login | sin login.
- * La rama {@code auth == null} del controlador es inalcanzable por HTTP: la cadena de
- * seguridad corta antes con 401. Se prueba llamando al método directamente en
- * {@link LogoutControllerUnitTest}.
- */
+// Tests de LogoutController con @WebMvcTest, MockMvc y la seguridad de AppConfig.
+// Casos: los tres endpoints (admins, customers, hotels), con login y sin login.
+// La rama de auth == null no se puede alcanzar por HTTP porque la seguridad responde 401 antes.
+// Esa rama se prueba en LogoutControllerUnitTest, llamando al método directamente.
 @WebMvcTest(LogoutController.class)
 @Import(AppConfig.class)
 class LogoutControllerTest {

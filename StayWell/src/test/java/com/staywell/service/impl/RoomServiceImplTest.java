@@ -50,31 +50,26 @@ import com.staywell.repository.ReservationDao;
 import com.staywell.repository.RoomDao;
 import com.staywell.support.SecurityTestUtils;
 
-/**
- * Pruebas de unidad de {@link RoomServiceImpl} (caja negra, con mocks de los DAO y del PasswordEncoder).
+/*
+ * Pruebas de unidad de RoomServiceImpl. Los DAO y el PasswordEncoder son mocks.
+ * Particiones y valores frontera de cada método (V = válido, I = inválido):
  *
- * <p>Clases de equivalencia y valores frontera por método:
- * <ul>
- * <li><b>addRoom</b>: hotel autenticado {existe (V), no existe (I)}; credenciales {correctas (V),
- * incorrectas (I)}; número de habitación {libre (V), duplicado dentro de la caché de Integer
- * 1 y 127 (I, frontera), duplicado fuera de la caché 128 y 1000 (I, frontera, BUG-27)}.</li>
- * <li><b>updateRoomType</b>: credenciales {V, I}; campo {AC, NON_AC (V); "SUITE", "ac" (I, BUG-34)}.</li>
- * <li><b>updateNoOfPerson</b>: campo {1 (V, frontera mínima de RoomRequest), 4 (V); 0 y -1
- * (I, frontera, BUG-33); "abc", "2.5" no parseables (I, BUG-34)}.</li>
- * <li><b>updatePrice</b>: campo {100 (V, frontera mínima de RoomRequest), 100.50 (V); 99.99 y -1
- * (I, frontera, BUG-33); "abc" no parseable (I, BUG-34)}.</li>
- * <li><b>updateAvailable</b>: campo {"true", "false", "TRUE" (V); "yes", "1", "abc" (I, BUG-35)}.</li>
- * <li><b>update* / removeRoom</b>: habitación {del hotel autenticado (V), de otro hotel (I, BUG-32)}.</li>
- * <li><b>removeRoom</b>: credenciales {V, I}; id {numérico existente (V), numérico inexistente (I),
- * no numérico (I, BUG-34)}; reservas de la habitación {ninguna (V), solo CLOSED (V),
- * alguna BOOKED (I -> se marca no disponible)}.</li>
- * <li><b>getAllAvailableRoomsByHotelId</b>: hotel {existe (V), no existe (I)}; habitaciones disponibles
- * {0 (I), 1, varias (V)}; reservas pendientes {ninguna, en otras fechas (V), mismo check-in (V),
- * contenida en el rango pedido o que lo contiene (BUG-29), cuyo check-in coincide con el check-out
- * pedido pero de otra habitación (BUG-30)}; id de habitación {<=127 (V), >127 en otra instancia
- * (BUG-31)}; posición de la habitación excluida {penúltima (V), última o única (BUG-28)}.</li>
- * <li><b>getAllRoomsByHotel</b>: habitaciones del hotel {0 (I), 1 (V, frontera), varias (V)}.</li>
- * </ul>
+ * addRoom: hotel autenticado existe (V) / no existe (I); credenciales correctas (V) /
+ *   incorrectas (I); número libre (V) / repetido 1 y 127 (I) / repetido 128 y 1000 (I, BUG-27).
+ *   127 y 128 son los dos lados de la caché de Integer.
+ * updateRoomType: AC, NON_AC (V); "SUITE", "ac" (I, BUG-34).
+ * updateNoOfPerson: 1 (V, el mínimo al crear) y 4 (V); 0 y -1 (I, BUG-33); "abc", "2.5" (I, BUG-34).
+ * updatePrice: 100 (V, el mínimo al crear) y 100.50 (V); 99.99 y -1 (I, BUG-33); "abc" (I, BUG-34).
+ * updateAvailable: "true", "false", "TRUE" (V); "yes", "1", "abc" (I, BUG-35).
+ * update* y removeRoom: habitación del hotel autenticado (V) / de otro hotel (I, BUG-32).
+ * removeRoom: id existente (V) / inexistente (I) / no numérico (I, BUG-34); reservas: ninguna (V),
+ *   solo CLOSED (V), alguna BOOKED (I, se marca como no disponible).
+ * getAllAvailableRoomsByHotelId: hotel existe (V) / no existe (I); 0, 1 o varias habitaciones
+ *   disponibles; reservas: ninguna, en otras fechas, mismo check-in, anterior a las fechas,
+ *   que contiene o está contenida en las fechas (BUG-29), de otra habitación que empieza el día
+ *   de salida (BUG-30); id de habitación 127 / 1000 en otra instancia (BUG-31); habitación
+ *   reservada penúltima (V) / última o única (BUG-28).
+ * getAllRoomsByHotel: 0 habitaciones (I), 1 (V), varias (V).
  */
 @ExtendWith(MockitoExtension.class)
 class RoomServiceImplTest {

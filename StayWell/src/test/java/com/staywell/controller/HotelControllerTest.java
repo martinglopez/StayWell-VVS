@@ -28,19 +28,13 @@ import com.staywell.dto.response.HotelResponse;
 import com.staywell.exception.HotelException;
 import com.staywell.service.HotelService;
 
-/**
- * Tests de {@link HotelController} con {@code @WebMvcTest} + MockMvc y la seguridad real de
- * {@link AppConfig}. Técnica: dinámica, funcional, caja negra.
- *
- * <p>Particiones:
- * <ul>
- * <li>Registro (público, con {@code @Valid}): válido | email mal formado | sin tipo de hotel |
- *     ciudad de 3 caracteres (límite inválido de {@code @Size(min = 4)}) | de 4 (límite válido).</li>
- * <li>Actualizaciones: sin login (401) | HOTEL (2xx) | CUSTOMER (debería ser 403) |
- *     excepción de dominio (400).</li>
- * <li>Consultas GET: existe (debería ser 200) | no existe (400).</li>
- * </ul>
- */
+// Tests de HotelController con @WebMvcTest, MockMvc y la seguridad de AppConfig.
+// Casos:
+// - registro (sin login, lleva @Valid): válido, email mal formado, sin tipo de hotel,
+//   ciudad de 3 caracteres (no vale, @Size(min = 4)) y de 4 (vale)
+// - cambios del hotel: sin login (401), HOTEL (2xx), CUSTOMER (debería ser 403),
+//   el servicio lanza una excepción (400)
+// - consultas GET: existe (debería ser 200), no existe (400)
 @WebMvcTest(HotelController.class)
 @Import(AppConfig.class)
 class HotelControllerTest {

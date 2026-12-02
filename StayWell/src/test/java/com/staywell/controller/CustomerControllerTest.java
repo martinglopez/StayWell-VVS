@@ -29,19 +29,13 @@ import com.staywell.dto.response.CustomerResponse;
 import com.staywell.exception.CustomerException;
 import com.staywell.service.CustomerService;
 
-/**
- * Tests de {@link CustomerController} con {@code @WebMvcTest} + MockMvc y la seguridad real
- * de {@link AppConfig}. Técnica: dinámica, funcional, caja negra.
- *
- * <p>Particiones:
- * <ul>
- * <li>Registro (público): datos válidos | email mal formado | teléfono de 9 caracteres
- *     (límite inválido de {@code @Size(min = 10)}) | de 10 (límite válido).</li>
- * <li>Operaciones de cuenta: sin login (401) | CUSTOMER (2xx) | otro rol (debería ser 403) |
- *     excepción de dominio (400).</li>
- * <li>Listado de cuentas a borrar: ADMIN (200) | CUSTOMER u HOTEL (debería ser 403).</li>
- * </ul>
- */
+// Tests de CustomerController con @WebMvcTest, MockMvc y la seguridad de AppConfig.
+// Casos:
+// - registro (sin login): datos válidos, email mal formado, teléfono de 9 caracteres (no vale,
+//   @Size(min = 10)) y de 10 (vale)
+// - operaciones de la cuenta: sin login (401), CUSTOMER (2xx), otro rol (debería ser 403),
+//   el servicio lanza una excepción (400)
+// - cuentas pendientes de borrar: ADMIN (200), CUSTOMER u HOTEL (debería ser 403)
 @WebMvcTest(CustomerController.class)
 @Import(AppConfig.class)
 class CustomerControllerTest {

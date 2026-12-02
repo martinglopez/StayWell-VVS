@@ -34,22 +34,14 @@ import com.staywell.enums.ReservationStatus;
 import com.staywell.exception.ReservationException;
 import com.staywell.service.ReservationService;
 
-/**
- * Tests de {@link ReservationController} con {@code @WebMvcTest} + MockMvc. El servicio es
- * un {@code @MockBean}; se importa {@link AppConfig} para que se aplique la cadena de
- * seguridad real (reglas por rol y filtros JWT). Técnica: prueba dinámica, funcional, de caja
- * negra sobre la capa web.
- *
- * <p>Particiones:
- * <ul>
- * <li>Autenticación: sin login (401) | con login.</li>
- * <li>Rol: el que corresponde al endpoint | otro rol (debería ser 403).</li>
- * <li>Resultado del servicio: correcto (2xx) | excepción de dominio (400 por
- *     {@code GlobalExceptionHandler}).</li>
- * <li>DTO {@code ReservationRequest}: checkin hoy (límite válido de {@code @FutureOrPresent}) |
- *     ayer (inválido); {@code noOfPerson} 1 (límite válido de {@code @Min(1)}) | 0 (inválido).</li>
- * </ul>
- */
+// Tests de ReservationController con @WebMvcTest y MockMvc. El servicio es un @MockBean y se
+// importa AppConfig para tener la seguridad real (reglas por rol y filtros JWT).
+// Casos:
+// - sin login (401) / con login
+// - el rol del endpoint / otro rol (debería ser 403)
+// - el servicio responde bien (2xx) / lanza una excepción (400, por GlobalExceptionHandler)
+// - ReservationRequest: entrada hoy (vale, @FutureOrPresent) / ayer (no vale),
+//   1 persona (vale, @Min(1)) / 0 (no vale)
 @WebMvcTest(ReservationController.class)
 @Import(AppConfig.class)
 class ReservationControllerTest {

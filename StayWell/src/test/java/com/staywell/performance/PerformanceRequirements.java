@@ -1,12 +1,10 @@
 package com.staywell.performance;
 
-/**
- * Requisitos de rendimiento (el proyecto no define ninguno, los fijamos nosotros):
- * <ul>
- * <li>RNF-01 (unidad): media por llamada < {@value #UNIT_MAX_AVG_MS} ms con hasta 1000 elementos.</li>
- * <li>RNF-02 (integración, con BD): media por llamada < {@value #INTEGRATION_MAX_AVG_MS} ms con hasta 1000 elementos.</li>
- * <li>RNF-03 (integración): como mucho {@value #MAX_SQL_STATEMENTS} sentencias SQL por llamada (sin N+1).</li>
- * </ul>
+/*
+ * Requisitos de rendimiento. El proyecto no tiene ninguno, así que los fijamos nosotros:
+ * RNF-01 (unidad): media por llamada menor de 20 ms con hasta 1000 elementos.
+ * RNF-02 (integración, con BD): media por llamada menor de 250 ms con hasta 1000 elementos.
+ * RNF-03 (integración): como mucho 5 sentencias SQL por llamada (sin N+1).
  */
 final class PerformanceRequirements {
 
