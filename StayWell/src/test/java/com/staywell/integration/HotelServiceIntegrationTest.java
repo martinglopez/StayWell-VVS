@@ -33,17 +33,14 @@ import com.staywell.service.HotelService;
 import com.staywell.service.impl.HotelServiceImpl;
 import com.staywell.support.SecurityTestUtils;
 
-/**
- * Pruebas de integración de {@link HotelServiceImpl} con los repositorios JPA reales sobre H2.
+/*
+ * Pruebas de integración de HotelServiceImpl con los DAO reales sobre H2.
+ * Prueban lo que en los tests de unidad hacen los mocks: las consultas propias
+ * (getHotelByNameAndCity, getHotelByCity), las actualizaciones @Modifying y BCrypt de verdad.
  *
- * <p>Comprueban la cooperación servicio -> DAO -> base de datos que los tests de unidad sustituyen
- * con mocks: las consultas JPQL propias ({@code getHotelByNameAndCity}, {@code getHotelByCity}),
- * las actualizaciones {@code @Modifying} y la codificación real con BCrypt.
- *
- * <p>Escenarios (partición): registro {nuevo, email de cliente existente, mismo nombre en la misma
- * ciudad, mismo nombre en otra ciudad}; actualización {nombre, tipo, contraseña} persistida;
- * consulta por ciudad {ciudad con varios hoteles, ciudad sin hoteles, otra ciudad excluida};
- * hoteles cercanos según la ciudad del cliente autenticado.
+ * Escenarios: registro nuevo / email de un cliente / mismo nombre en la misma ciudad / mismo
+ * nombre en otra ciudad; nombre, tipo y contraseña guardados en la BD; hoteles de una ciudad
+ * (con varios, sin ninguno, sin mezclar otras ciudades); hoteles cerca del cliente.
  */
 @DataJpaTest
 @ActiveProfiles("test")

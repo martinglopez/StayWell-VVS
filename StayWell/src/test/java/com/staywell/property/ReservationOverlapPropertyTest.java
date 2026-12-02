@@ -40,28 +40,18 @@ import net.jqwik.api.lifecycle.AfterTry;
 import net.jqwik.api.lifecycle.BeforeTry;
 import net.jqwik.api.statistics.Statistics;
 
-/**
- * Propiedades (jqwik) de {@link ReservationServiceImpl#createReservation} sobre el
- * solapamiento de fechas. Técnica: prueba dinámica, funcional, de caja negra, con
- * generación aleatoria de datos (property-based testing).
- *
- * <p><b>Oráculo independiente.</b> Una reserva ocupa el intervalo semiabierto
- * [checkin, checkout): el día de salida queda libre para el siguiente huésped. Dos
- * reservas [a, b) y [c, d) de la misma habitación chocan si y solo si
- * {@code c < b && a < d}. Esta regla se implementa aquí ({@link Stay#overlaps}) sin
- * reutilizar las comparaciones de {@code createReservation}; si se reutilizasen, el
- * test sería tautológico y nunca encontraría el fallo.
- *
- * <p><b>Generador.</b> {@link #stays()} produce estancias de 1 a 15 noches que empiezan
- * entre 1 y 40 días a partir de hoy (siempre fechas futuras, como exige el DTO). Los
- * rangos son pequeños a propósito para que haya muchos pares solapados, contiguos y con
- * el mismo día de entrada; {@code Statistics} muestra la distribución en el informe.
- *
- * <p>Propiedad principal: {@code createReservation} rechaza <b>exactamente</b> los
- * intervalos que se solapan con la reserva existente (ni más ni menos). Se separa en sus
- * dos mitades para localizar el fallo: "no rechaza de más" se cumple; "no acepta de
- * menos" falla por BUG-05.
- */
+// Propiedades con jqwik del solapamiento de fechas en createReservation.
+//
+// Una estancia [entrada, salida) no incluye el día de salida. Dos estancias [a, b) y [c, d)
+// se solapan si c < b y a < d. Esa comprobación está escrita aquí (Stay.overlaps) y no se
+// copia del código, porque si copiásemos sus comparaciones el test daría por buenos sus fallos.
+//
+// stays() genera estancias de 1 a 15 noches que empiezan entre el día 1 y el 40. Son rangos
+// pequeños para que salgan a menudo estancias que se solapan, que van seguidas o que entran
+// el mismo día. Con Statistics se ve cuántas de cada tipo salieron.
+//
+// La propiedad principal es "se rechaza si y solo si se solapa". Además está partida en dos:
+// "si no se solapa, nunca se rechaza" (pasa) y "si se solapa, siempre se rechaza" (falla, BUG-05).
 class ReservationOverlapPropertyTest {
 
 	private static final String EMAIL = "ana@staywell.com";

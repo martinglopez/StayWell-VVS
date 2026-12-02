@@ -46,25 +46,18 @@ import net.jqwik.api.constraints.Size;
 import net.jqwik.api.constraints.UniqueElements;
 import net.jqwik.api.lifecycle.AfterTry;
 
-/**
- * Propiedades de {@link RoomServiceImpl} con jqwik (datos aleatorios + reducción del contraejemplo).
+/*
+ * Propiedades de RoomServiceImpl con jqwik.
  *
- * <p>Propiedades:
- * <ul>
- * <li><b>addRoom</b>: un número de habitación ya existente en el hotel se rechaza siempre, sea cual sea
- * su valor (dominio 1..10000). jqwik reduce el contraejemplo a <b>128</b> (BUG-27). En el subdominio
- * 1..127 la propiedad se cumple, y un número no repetido se acepta siempre.</li>
- * <li><b>getAllAvailableRoomsByHotelId</b>, con hoteles, reservas y fechas aleatorias:
- * <ul>
- * <li><i>seguridad</i>: nunca devuelve una habitación no disponible ni una con una reserva que se
- * solape con las fechas pedidas (BUG-28, BUG-29);</li>
- * <li><i>completitud</i>: toda habitación disponible y sin solapamiento aparece en el resultado
- * (BUG-28, BUG-30);</li>
- * <li>sin reservas pendientes devuelve exactamente las habitaciones disponibles (se cumple).</li>
- * </ul>
- * Solapamiento: intervalos semiabiertos [checkIn, checkOut), es decir, el día de salida de una
- * reserva puede ser el de entrada de otra.</li>
- * </ul>
+ * addRoom: un número que ya está en el hotel se rechaza siempre (de 1 a 10000). Falla y jqwik
+ * reduce el contraejemplo a 128 (BUG-27). Entre 1 y 127 se cumple, y un número que no está
+ * repetido se acepta siempre.
+ *
+ * getAllAvailableRoomsByHotelId, con habitaciones, reservas y fechas aleatorias:
+ * - nunca devuelve una habitación no disponible u ocupada en esas fechas (BUG-28, BUG-29)
+ * - devuelve todas las habitaciones libres (BUG-28, BUG-30)
+ * - sin reservas devuelve justo las habitaciones disponibles (se cumple)
+ * Una reserva ocupa [entrada, salida): el día de salida puede ser el de entrada de otra.
  */
 class RoomServicePropertyTest {
 

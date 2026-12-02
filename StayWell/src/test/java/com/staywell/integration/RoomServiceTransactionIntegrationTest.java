@@ -36,10 +36,8 @@ import com.staywell.service.RoomService;
 import com.staywell.service.impl.RoomServiceImpl;
 import com.staywell.support.SecurityTestUtils;
 
-/**
- * Integración de {@link RoomServiceImpl} con los DAO reales sobre H2, sin la transacción que
- * {@code @DataJpaTest} pone a cada test: el servicio abre y cierra la suya, como en ejecución real.
- */
+// Integración de RoomServiceImpl con los DAO reales sobre H2, pero sin la transacción que
+// @DataJpaTest pone a cada test: así el servicio abre y cierra la suya, como en la aplicación real.
 @DataJpaTest
 @ActiveProfiles("test")
 @Import({ RoomServiceImpl.class, RoomServiceTransactionIntegrationTest.EncoderConfig.class })

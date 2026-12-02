@@ -30,20 +30,16 @@ import com.staywell.support.SecurityTestUtils;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-/**
- * Tests de unidad de los filtros JWT ({@link JwtTokenValidatorFilter} y {@link JwtTokenGeneratorFilter}).
- * Se llama directamente a doFilter con peticiones de spring-test, sin levantar Spring.
- *
- * <p>Particiones del validador:
- * <ul>
- * <li>Cabecera Authorization: ausente | "Bearer " + token válido | token firmado con otra clave |
- *     token caducado | token mal formado | más corta que el prefijo ("Bearer", 6 caracteres, límite).</li>
- * <li>Ruta: de login (el validador no actúa) | cualquier otra.</li>
- * <li>Formato: token tal como lo emite el login (sin "Bearer ") | prefijo distinto de "Bearer" |
- *     credenciales Basic (BUG-38).</li>
- * </ul>
- * Generador: ruta de login con usuario autenticado | sin autenticar | ruta que no es de login.
- */
+// Tests de unidad de los filtros JWT. Se llama a doFilter con peticiones de spring-test, sin
+// levantar Spring.
+//
+// Casos del validador:
+// - cabecera Authorization: no hay / "Bearer " + token válido / firmado con otra clave /
+//   caducado / mal formado / "Bearer" a secas (6 caracteres, uno menos de lo que corta)
+// - ruta: de login (el validador no actúa) / cualquier otra
+// - formato (BUG-38): token tal como lo da el login, otro prefijo, credenciales Basic
+//
+// Casos del generador: login con usuario autenticado / sin autenticar / ruta que no es de login.
 class JwtFiltersTest {
 
 	private static final String EMAIL = "cliente@staywell.com";

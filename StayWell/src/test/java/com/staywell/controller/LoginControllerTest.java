@@ -33,20 +33,15 @@ import com.staywell.repository.AdminDao;
 import com.staywell.repository.CustomerDao;
 import com.staywell.repository.HotelDao;
 
-/**
- * Tests de {@link LoginController} con {@code @WebMvcTest} + MockMvc y la seguridad real de
- * {@link AppConfig}. El controlador usa directamente los DAO (BUG-01), así que son ellos los
- * {@code @MockBean}. La autenticación HTTP Basic real necesita {@code CustomDetailsService},
- * que no se carga en un {@code @WebMvcTest}: el usuario autenticado se simula con
- * {@code @WithMockUser}. Técnica: dinámica, funcional, caja negra.
- *
- * <p>Los filtros JWT deciden si actúan según {@code request.getServletPath()}, que MockMvc deja
- * vacío por defecto; {@link #login(String)} lo fija como lo haría el contenedor real.
- *
- * <p>Particiones: usuario autenticado que existe en BD | que no existe | sin credenciales |
- * credenciales Basic incorrectas; contenido de la respuesta (JWT en cabecera, datos sensibles,
- * cliente con reservas).
- */
+// Tests de LoginController con @WebMvcTest, MockMvc y la seguridad de AppConfig.
+// Este controlador usa los DAO directamente (BUG-01), así que los mocks son los DAO.
+// En un @WebMvcTest no se carga CustomDetailsService, por eso el usuario se simula con
+// @WithMockUser en vez de hacer un login Basic de verdad.
+//
+// Los filtros JWT miran request.getServletPath() y MockMvc lo deja vacío: login(...) lo rellena.
+//
+// Casos: el usuario existe en la BD / no existe / sin credenciales / credenciales Basic malas,
+// y qué devuelve: el token en la cabecera, si salen datos sensibles, un cliente con reservas.
 @WebMvcTest(LoginController.class)
 @Import(AppConfig.class)
 class LoginControllerTest {

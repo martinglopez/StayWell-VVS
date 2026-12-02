@@ -42,17 +42,14 @@ import com.staywell.service.RoomService;
 import com.staywell.service.impl.RoomServiceImpl;
 import com.staywell.support.SecurityTestUtils;
 
-/**
- * Pruebas de integración de {@link RoomServiceImpl} con los repositorios JPA reales sobre H2.
+/*
+ * Pruebas de integración de RoomServiceImpl con los DAO reales sobre H2: la habitación queda
+ * enlazada al hotel con addRoom, las actualizaciones @Modifying, el borrado y la consulta
+ * getPendingReservationsOfHotel (usa CURDATE()) dentro de getAllAvailableRoomsByHotelId.
  *
- * <p>Comprueban la cooperación servicio -> DAO -> base de datos: el enlace hotel-habitación tras
- * {@code addRoom}, las actualizaciones {@code @Modifying}, el borrado y la consulta
- * {@code getPendingReservationsOfHotel} (que usa {@code CURDATE()}) dentro de
- * {@code getAllAvailableRoomsByHotelId}.
- *
- * <p>Escenarios (partición): alta {número libre, duplicado <=127, duplicado >=128 (BUG-27)};
- * borrado {sin reservas, con reserva BOOKED}; disponibilidad {reserva en otras fechas,
- * reserva ya finalizada (no pendiente), reserva que contiene las fechas pedidas (BUG-29)}.
+ * Escenarios: alta con número libre / repetido 127 / repetido 128 (BUG-27); borrado sin reservas
+ * / con una reserva BOOKED; disponibilidad con una reserva en otras fechas / ya terminada /
+ * que contiene las fechas pedidas (BUG-29).
  */
 @DataJpaTest
 @ActiveProfiles("test")

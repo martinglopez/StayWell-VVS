@@ -23,13 +23,9 @@ import com.staywell.exception.AdminException;
 import com.staywell.model.Admin;
 import com.staywell.service.AdminService;
 
-/**
- * Tests de {@link AdminController} con {@code @WebMvcTest} + MockMvc y la seguridad real de
- * {@link AppConfig}. Técnica: dinámica, funcional, caja negra.
- *
- * <p>Particiones de {@code POST /staywell/admins/register}: datos válidos | email mal formado |
- * campos en blanco; sin login | con rol ADMIN; servicio correcto | excepción de dominio.
- */
+// Tests de AdminController con @WebMvcTest, MockMvc y la seguridad de AppConfig.
+// Casos de POST /staywell/admins/register: datos válidos / email mal formado / campos en blanco,
+// sin login / con rol ADMIN, y el servicio responde bien / lanza una excepción.
 @WebMvcTest(AdminController.class)
 @Import(AppConfig.class)
 class AdminControllerTest {
