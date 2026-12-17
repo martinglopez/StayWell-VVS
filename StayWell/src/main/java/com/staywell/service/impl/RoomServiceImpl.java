@@ -187,17 +187,11 @@ public class RoomServiceImpl implements RoomService {
 		
 		LocalDate checkIn = dateRequest.getCheckIn();
 		LocalDate checkOut = dateRequest.getCheckOut();
-		for (Reservation r : reservations) {
-			for (Room room : rooms) {
-				if ((room.getRoomId() == r.getRoom().getRoomId())
-						&& (checkIn.isEqual(r.getCheckinDate()) || checkIn.isEqual(r.getCheckinDate()))
-						|| (checkOut.isEqual(r.getCheckinDate()) || checkOut.isEqual(r.getCheckinDate()))
-						|| (checkIn.isAfter(r.getCheckinDate()) && checkIn.isBefore(r.getCheckinDate()))
-						|| (checkOut.isAfter(r.getCheckinDate()) && checkOut.isBefore(r.getCheckinDate()))) {
-					rooms.remove(room);
-				}
-			}
-		}
+		rooms.removeIf(room -> reservations.stream()
+				.filter(r -> r.getRoom() != null)
+				.anyMatch(r -> room.getRoomId().equals(r.getRoom().getRoomId())
+						&& checkIn.isBefore(r.getCheckoutDate())
+						&& checkOut.isAfter(r.getCheckinDate())));
 
 		if (rooms.isEmpty())
 			throw new RoomException("Rooms not found in this hotel");
